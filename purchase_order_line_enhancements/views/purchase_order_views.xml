@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_purchase_order_form_enhancements" model="ir.ui.view">
+            <field name="name">purchase.order.form.enhancements</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="before">
+                    <field name="product_internal_reference_id" optional="show" context="{'purchase_order_line_show_default_code_only': True}"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="before">
+                     <field name="product_internal_reference_id" context="{'purchase_order_line_show_default_code_only': True}"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                    <field name="target_price" optional="show"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="after">
+                    <field name="target_price"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="after">
+                    <field name="landed_cost" readonly="1"/>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="incoterm_id" required="1"/>
+                    <field name="custom_tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create_edit': False}"/>
+                </xpath>
+                <xpath expr="//field[@name='currency_id' and @groups='base.group_multi_currency']" position="after">
+                    <field name="manual_currency_rate" string="Exchange Rate 1$ To :" invisible="currency_id == company_currency_id"/>
+                </xpath>
+                <xpath expr="//group[hasclass('oe_subtotal_footer')]" position="replace">
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="untaxed_amount_before_vat" string="Untaxed Amount Before Vat" widget="monetary" readonly="1"/>
+                        <field name="vat_amount_5" string="VAT 5%" widget="monetary" readonly="1"/>
+                        <field name="untaxed_amount_after_vat" string="Untaxed Amount After Vat" widget="monetary" readonly="1"/>
+                        <field name="tax_percentage" string="Tax 5%" widget="percent" readonly="1"/>
+                        <field name="custom_tax_amount" string="Tax Amount" widget="monetary" readonly="1"/>
+                        <field name="total_amount_custom" string="Total :" widget="monetary" readonly="1" class="oe_subtotal_footer_separator"/>
+                        <field name="total_in_company_currency_formatted" nolabel="1" readonly="1" class="text-end text-muted font-italic" invisible="total_in_company_currency_formatted == False"/>
+                    </group>
+                </xpath>
+                <xpath expr="//page[@name='purchase_delivery_invoice']" position="before">
+                    <page string="Import Costs" name="import_costs">
+                        <group>
+                            <group>
+                                <field name="import_freight_cost"/>
+                                <field name="import_currency_id" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="import_customs_percentage"/>
+                                <field name="import_vat_percentage"/>
+                            </group>
+                            <group>
+                                <field name="import_exchange_rate"/>
+                            </group>
+                            <group>
+                                <field name="landed_cost_total" readonly="1"/>
+                                <field name="landed_cost_per_unit" readonly="1"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

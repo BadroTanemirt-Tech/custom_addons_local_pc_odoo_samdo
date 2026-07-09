@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="mail_gateway_whatsapp.Composer.suggestionCommand">
+        <i t-attf-class="fa #{option.icon} me-2 align-self-center"/>
+        <strong class="px-2 py-1 align-self-center flex-shrink-0 text-truncate">
+            <t t-esc="option.label"/>
+        </strong>
+        <span class="text-600 text-truncate align-self-center">
+            <t t-esc="option.help"/>
+        </span>
+    </t>
+</templates>
+

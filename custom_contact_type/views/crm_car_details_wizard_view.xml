@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_crm_car_details_wizard_form" model="ir.ui.view">
+            <field name="name">crm.car.details.wizard.form</field>
+            <field name="model">crm.car.details.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Car Details" name="opportunity_car_info">
+                    <sheet>
+                        <group>
+                            <group string="Car Details">
+                                <field name="brand_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="model_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="engine_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="year" readonly="1"/>
+                                <field name="vin" widget="copy" readonly="1"/>
+                            </group>
+                            <group string="Car Photo">
+                                <field name="car_photo" widget="image" class="oe_avatar" options="{'zoom': true, 'preview_image': 'car_photo', 'size': [200, 150]}"/>
+                            </group>
+                            <group string="VIN Photo">
+                                <field name="vin_photo" widget="image" class="oe_avatar" options="{'zoom': true, 'preview_image': 'vin_photo', 'size': [200, 150]}"/>
+                            </group>                        
+                            <!--<group string="Notes">
+                                <field name="notes" nolabel="1" placeholder="Add notes about this car..."/>
+                            </group>-->
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button string="Close" class="btn-secondary" special="cancel" data-hotkey="q"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

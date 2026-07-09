@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="custom_version_controller.VersionPopup" owl="1">
+        <Dialog title="props.title" size="'md'">
+            <div class="p-3">
+                
+                <div class="version-info-content text-break">
+                    <t t-out="props.content"/>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="onConfirm">I understand</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-inherit="web.UserMenu" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('o_user_menu')]" position="inside">
+            <span class="ms-2 small text-muted d-none d-lg-inline-block" 
+                  t-on-click.stop="showVersionPopupManual"
+                  style="font-size: 0.75rem; opacity: 0.7; cursor: pointer;"
+                  title="Click to view version details">
+                <t t-esc="customVersion"/>
+            </span>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="invoice_management.CustomDateRangeDialog">
+        <Dialog title="'Custom Date Range'" size="'md'" >
+            <div class="o_custom_date_range_body p-3">
+
+                <t t-if="state.error">
+                    <div class="alert alert-danger py-2 mb-3" t-esc="state.error"/>
+                </t>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">From</label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        t-model="state.dateFrom"
+                    />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">To</label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        t-model="state.dateTo"
+                    />
+                </div>
+
+            </div>
+
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="onApply">Apply</button>
+                <button class="btn btn-secondary" t-on-click="onCancel">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

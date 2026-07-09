@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_crm_proposal_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <table class="invoice-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 5%;">No</th>
+                                    <th style="width: 40%;">Description</th>
+                                    <th style="width: 10%;">Qty</th>
+                                    <th style="width: 20%;">Unit Price</th>
+                                    <th style="width: 25%;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="line_number" t-value="1"/>
+                                <t t-foreach="o.selected_line_ids" t-as="line">
+                                <tr>
+                                        <td><t t-esc="line_number"/></td>
+                                        <td style="text-align: left;"><t t-esc="line.spare_name_id.name or 'N/A'"/></td>
+                                        <td><t t-esc="line.quantity"/></td>
+                                        <td><t t-esc="line.price" t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/></td>
+                                        <td><t t-esc="line.price * line.quantity" t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/></td>
+                                    </tr>
+                                    <t t-set="line_number" t-value="line_number + 1"/>
+                                </t>
+                            </tbody>
+                        </table>
+                        <t t-set="total_selected_revenue" t-value="sum(line.price * line.quantity for line in o.selected_line_ids)"/>
+                        <div class="total-section">
+                            <div class="total-row">
+                                <span class="total-label">Total</span>
+                                <span class="total-value">
+                                    <t t-esc="total_selected_revenue" t-options="{'widget': 'monetary', 'display_currency': o.lead_id.company_currency}"/>
+                                    </span>
+                            </div>
+                            <div class="total-row">
+                                <span class="grand-total">
+                                    Grand Total: <t t-esc="total_selected_revenue" t-options="{'widget': 'monetary', 'display_currency': o.lead_id.company_currency}"/>
+                                    </span>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

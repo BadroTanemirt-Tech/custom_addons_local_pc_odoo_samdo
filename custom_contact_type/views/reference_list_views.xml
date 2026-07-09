@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_reference_list_tree" model="ir.ui.view">
+        <field name="name">reference.list.list</field>
+        <field name="model">reference.list</field>
+        <field name="arch" type="xml">
+            <list string="Reference List" editable="bottom">
+                <field name="name"/>
+                <field name="create_date" string="Creation Date" readonly="1"/>
+                <field name="write_date" string="Last Edit Date" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_reference_list_form" model="ir.ui.view">
+        <field name="name">reference.list.form</field>
+        <field name="model">reference.list</field>
+        <field name="arch" type="xml">
+            <form string="Reference">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="create_date" readonly="1"/>
+                        <field name="write_date" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_reference_list" model="ir.actions.act_window">
+        <field name="name">Reference List</field>
+        <field name="res_model">reference.list</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new reference
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_reference_list_action"
+        name="Reference List"
+        parent="import_spare_parts.menu_spare_part_master_name_root"
+        action="action_reference_list"
+        sequence="110"/>
+</odoo>

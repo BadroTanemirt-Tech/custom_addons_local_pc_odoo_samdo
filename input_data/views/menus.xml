@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_spare_parts_data_root"
+              name="Input Data"
+              parent="stock.menu_stock_root"
+              sequence="50"/>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_invoice_resend_wizard_form" model="ir.ui.view">
+        <field name="name">crm.invoice.resend.wizard.form</field>
+        <field name="model">crm.invoice.resend.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Invoice Options">
+                <field name="lead_id" invisible="1"/>
+                <p class="oe_title" style="font-size: 16px; margin-bottom: 20px;">
+                    An invoice has already been generated. What would you like to do?
+                </p>
+                <footer>
+                    <button string="New Download" name="action_new_invoice" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Redownload Last" name="action_redownload_last" type="object" class="btn-secondary" data-hotkey="w"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary" data-hotkey="z"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

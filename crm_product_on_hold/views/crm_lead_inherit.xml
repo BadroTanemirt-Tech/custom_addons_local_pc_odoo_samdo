@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_crm_lead_customer_needs_add_on_hold" model="ir.ui.view">
+            <field name="name">crm.lead.form.customer.needs.add.on.hold</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="custom_contact_type.crm_lead_view_form_customer_needs_table"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='reference']" position="after">
+                    <button name="action_create_product_on_hold"
+                            type="object"
+                            title="Create product or put on hold"
+                            aria-label="Create product or put on hold"
+                            string=""
+                            icon="fa-cube"
+                            class="oe_link p-0"
+                            help="Create product or put on hold"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sales_analysis_wizard_form" model="ir.ui.view">
+        <field name="name">sales.analysis.wizard.form</field>
+        <field name="model">sales.analysis.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="report_type"/>
+                        <field name="brand_ids" widget="many2many_tags" options="{'no_create_edit': True}"/>
+                    </group>
+                </group>
+                
+                <field name="report_html" invisible="not report_html"/>
+
+                <footer>
+                    <button name="generate_report" string="Generate Report" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sales_analysis_wizard" model="ir.actions.act_window">
+        <field name="name">Sales &amp; Profitability Analysis</field>
+        <field name="res_model">sales.analysis.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

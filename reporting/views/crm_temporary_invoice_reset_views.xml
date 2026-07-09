@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Reset Wizard View -->
+    <record id="view_crm_temporary_invoice_reset_wizard_form" model="ir.ui.view">
+        <field name="name">crm.temporary.invoice.reset.wizard.form</field>
+        <field name="model">crm.temporary.invoice.reset.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reset to Draft Request">
+                <group>
+                    <field name="invoice_id" invisible="1"/>
+                    <field name="reason" placeholder="Please state the reason for resetting this invoice to draft..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_request" string="Submit Request" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Reset Request List View -->
+    <record id="view_crm_temporary_invoice_reset_request_list" model="ir.ui.view">
+        <field name="name">crm.temporary.invoice.reset.request.list</field>
+        <field name="model">crm.temporary.invoice.reset.request</field>
+        <field name="arch" type="xml">
+            <list string="Reset Requests" decoration-info="state == 'requested'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <field name="request_date"/>
+                <field name="invoice_id"/>
+                <field name="request_user_id"/>
+                <field name="reason"/>
+                <field name="state" widget="badge" decoration-info="state == 'requested'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+                <field name="admin_user_id" optional="hide"/>
+                <field name="acceptance_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Reset Request Form View -->
+    <record id="view_crm_temporary_invoice_reset_request_form" model="ir.ui.view">
+        <field name="name">crm.temporary.invoice.reset.request.form</field>
+        <field name="model">crm.temporary.invoice.reset.request</field>
+        <field name="arch" type="xml">
+            <form string="Reset Request">
+                <header>
+                    <button name="action_approve" string="Approve &amp; Reset" type="object" class="btn-primary" invisible="state != 'requested'" groups="base.group_erp_manager"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-secondary" invisible="state != 'requested'" groups="base.group_erp_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,approved,rejected"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="invoice_id" readonly="1"/>
+                            <field name="request_user_id" readonly="1"/>
+                            <field name="request_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="admin_user_id" readonly="1" invisible="not admin_user_id"/>
+                            <field name="acceptance_date" readonly="1" invisible="not acceptance_date"/>
+                        </group>
+                    </group>
+                    <group string="Reason">
+                        <field name="reason" readonly="1"/>
+                    </group>
+                    <notebook invisible="state != 'approved'">
+                        <page string="Snapshot of Invoice" name="snapshot">
+                            <group>
+                                <group>
+                                    <label for="snapshot_name"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_name" readonly="1"/>
+                                        <field name="diff_name" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_invoice_date"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_invoice_date" readonly="1"/>
+                                        <field name="diff_invoice_date" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_salesperson_name"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_salesperson_name" readonly="1"/>
+                                        <field name="diff_salesperson_name" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_payment_type"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_payment_type" readonly="1"/>
+                                        <field name="diff_payment_type" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_cod_payment_method" invisible="snapshot_payment_type != 'cash_on_delivery'"/>
+                                    <div class="o_row" invisible="snapshot_payment_type != 'cash_on_delivery'">
+                                        <field name="snapshot_cod_payment_method" readonly="1"/>
+                                        <field name="diff_cod_payment_method" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                                <group>
+                                    <label for="snapshot_customer_name"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_customer_name" readonly="1"/>
+                                        <field name="diff_customer_name" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_trn"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_trn" readonly="1"/>
+                                        <field name="diff_trn" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_phone"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_phone" readonly="1"/>
+                                        <field name="diff_phone" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_address"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_address" readonly="1"/>
+                                        <field name="diff_address" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <field name="snapshot_street" readonly="1" invisible="not snapshot_street"/>
+                                    <field name="snapshot_city" readonly="1" invisible="not snapshot_city"/>
+                                    <field name="snapshot_state_id" readonly="1" invisible="not snapshot_state_id"/>
+                                    <field name="snapshot_country_id" readonly="1" invisible="not snapshot_country_id"/>
+                                    <label for="snapshot_car_brand_name"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_car_brand_name" readonly="1"/>
+                                        <field name="diff_car_brand_name" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_car_model_name"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_car_model_name" readonly="1"/>
+                                        <field name="diff_car_model_name" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_car_chassis"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_car_chassis" readonly="1"/>
+                                        <field name="diff_car_chassis" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group string="Delivery &amp; Payment Details">
+                                <group>
+                                    <label for="snapshot_delivery_type"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_delivery_type" readonly="1"/>
+                                        <field name="diff_delivery_type" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_delivering_user_id" invisible="snapshot_delivery_type != 'free_delivery'"/>
+                                    <div class="o_row" invisible="snapshot_delivery_type != 'free_delivery'">
+                                        <field name="snapshot_delivering_user_id" readonly="1" widget="many2one_avatar_user"/>
+                                        <field name="diff_delivering_user_id" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_courier_partner" invisible="snapshot_delivery_type != 'courier'"/>
+                                    <div class="o_row" invisible="snapshot_delivery_type != 'courier'">
+                                        <field name="snapshot_courier_partner" readonly="1"/>
+                                        <field name="diff_courier_partner" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_terms_id"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_terms_id" readonly="1"/>
+                                        <field name="diff_terms_id" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <!--<label for="snapshot_payment_terms"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_payment_terms" readonly="1"/>
+                                        <field name="diff_payment_terms" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>-->
+                                </group>
+                                <group>
+                                    <label for="snapshot_payment_receipt_amount"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_payment_receipt_amount" readonly="1"/>
+                                        <field name="diff_payment_receipt_amount" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_balance_due"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_balance_due" readonly="1"/>
+                                        <field name="diff_balance_due" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group string="Mixed Payment Breakdown" invisible="snapshot_payment_type != 'mix'">
+                                <group>
+                                    <label for="snapshot_payment_cash"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_payment_cash" readonly="1"/>
+                                        <field name="diff_payment_cash" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_payment_card"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_payment_card" readonly="1"/>
+                                        <field name="diff_payment_card" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_payment_bank_transfer"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_payment_bank_transfer" readonly="1"/>
+                                        <field name="diff_payment_bank_transfer" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                                <group>
+                                    <label for="snapshot_payment_link"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_payment_link" readonly="1"/>
+                                        <field name="diff_payment_link" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_payment_cod"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_payment_cod" readonly="1"/>
+                                        <field name="diff_payment_cod" nolabel="1" class="text-danger fw-bold"/>
+                                        <field name="snapshot_payment_cheque" readonly="1"/>
+                                        <field name="diff_payment_cheque" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group string="Banking Information Snapshot">
+                                <group>
+                                    <label for="snapshot_banking_profile_id"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_banking_profile_id" readonly="1"/>
+                                        <field name="diff_banking_profile_id" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_bank_name"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_bank_name" readonly="1"/>
+                                        <field name="diff_bank_name" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_account_holder_name"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_account_holder_name" readonly="1"/>
+                                        <field name="diff_account_holder_name" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_account_name"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_account_name" readonly="1"/>
+                                        <field name="diff_account_name" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                                <group>
+                                    <label for="snapshot_account_currency_id"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_account_currency_id" readonly="1"/>
+                                        <field name="diff_account_currency_id" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_iban"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_iban" readonly="1"/>
+                                        <field name="diff_iban" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_bic_swift"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_bic_swift" readonly="1"/>
+                                        <field name="diff_bic_swift" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_account_number"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_account_number" readonly="1"/>
+                                        <field name="diff_account_number" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_routing_code"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_routing_code" readonly="1"/>
+                                        <field name="diff_routing_code" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group string="Discount Settings">
+                                <group>
+                                    <label for="snapshot_discount_type"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_discount_type" readonly="1"/>
+                                        <field name="diff_discount_type" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_discount_percentage" invisible="snapshot_discount_type != 'percentage'"/>
+                                    <div class="o_row" invisible="snapshot_discount_type != 'percentage'">
+                                        <field name="snapshot_discount_percentage" readonly="1"/>
+                                        <field name="diff_discount_percentage" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_discount_fixed_amount" invisible="snapshot_discount_type != 'fixed'"/>
+                                    <div class="o_row" invisible="snapshot_discount_type != 'fixed'">
+                                        <field name="snapshot_discount_fixed_amount" readonly="1"/>
+                                        <field name="diff_discount_fixed_amount" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <field name="snapshot_line_ids" readonly="1">
+                                <list>
+                                    <field name="description"/>
+                                    <field name="part_no"/>
+                                    <field name="nature"/>
+                                    <field name="expected_delivery_date"/>
+                                    <field name="quantity"/>
+                                    <field name="cost"/>
+                                    <field name="unit_price"/>
+                                    <field name="discount"/> 
+                                    <field name="amount"/> 
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <group>
+                                    <label for="snapshot_cost"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_cost" readonly="1"/>
+                                        <field name="diff_cost" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_sub_total"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_sub_total" readonly="1"/>
+                                        <field name="diff_sub_total" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_discount_amount"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_discount_amount" readonly="1"/>
+                                        <field name="diff_discount_amount" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_sub_total_after_discount"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_sub_total_after_discount" readonly="1"/>
+                                        <field name="diff_sub_total_after_discount" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_courier_charges"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_courier_charges" readonly="1"/>
+                                        <field name="diff_courier_charges" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_vat_amount"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_vat_amount" readonly="1"/>
+                                        <field name="diff_vat_amount" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                    <label for="snapshot_grand_total"/>
+                                    <div class="o_row">
+                                        <field name="snapshot_grand_total" readonly="1" class="oe_subtotal_footer_separator"/>
+                                        <field name="diff_grand_total" nolabel="1" class="text-danger fw-bold"/>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Reset Requests -->
+    <record id="action_crm_temporary_invoice_reset_request" model="ir.actions.act_window">
+        <field name="name">Invoice Reset Requests</field>
+        <field name="res_model">crm.temporary.invoice.reset.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No reset requests found.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_crm_temporary_invoice_reset_request_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_crm_temporary_invoice_reset_request_list"/>
+        <field name="act_window_id" ref="action_crm_temporary_invoice_reset_request"/>
+    </record>
+
+    <record id="action_crm_temporary_invoice_reset_request_form_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_crm_temporary_invoice_reset_request_form"/>
+        <field name="act_window_id" ref="action_crm_temporary_invoice_reset_request"/>
+    </record>
+
+    <!-- Menu for Admins -->
+    <menuitem id="menu_crm_temporary_invoice_reset_request"
+              name="Reset Requests"
+              parent="reporting.menu_invoice_list_names_root"
+              action="action_crm_temporary_invoice_reset_request"
+              groups="base.group_erp_manager"
+              sequence="25"/>
+</odoo>

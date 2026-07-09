@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- TREE / LIST VIEW -->
+    <record id="view_payment_receipt_tree" model="ir.ui.view">
+        <field name="name">payment.receipt.tree</field>
+        <field name="model">payment.receipt</field>
+        <field name="arch" type="xml">
+            <list string="Advance Payment"
+                  default_order="id desc"
+                  decoration-info="state == 'draft'"
+                  decoration-success="state == 'posted'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="opportunity_id"/>
+                <field name="amount" sum="Total Amount"/>
+                <field name="total_amount" optional="hide" widget="monetary"/>
+                <field name="remaining_amount" optional="show" widget="monetary"/>
+                <field name="payment_methods"/>
+                <field name="date"/>
+                <button name="action_report_payment_receipt" type="object" string="Download" class="btn-secondary" icon="fa-download" invisible="state != 'posted'"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'posted'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW (CLEAN & IDIOMATIC) -->
+    <record id="view_payment_receipt_form" model="ir.ui.view">
+        <field name="name">payment.receipt.form</field>
+        <field name="model">payment.receipt</field>
+        <field name="arch" type="xml">
+            <form string="Payment Receipt">
+                <header>
+                    <button name="action_post"
+                            type="object"
+                            string="Post"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_set_draft"
+                            type="object"
+                            string="Reset to Draft"
+                            invisible="state != 'posted'"/>
+
+                    <button name="action_report_payment_receipt"
+                            type="object"
+                            string="Print Receipt"
+                            class="btn-secondary"
+                            invisible="state != 'posted'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,posted"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Customer Information">
+                            <field name="partner_id"
+                                   readonly="1"/>
+                            <field name="opportunity_id"
+                                   readonly="1"
+                                   domain="[('partner_id', '=', partner_id), ('type', '=', 'opportunity')]"
+                                   options="{'no_create': True}"/>
+                            <field name="date"
+                                   readonly="1"/>
+                        </group>
+
+                        <group string="Payment Information">
+                            <field name="create_uid"
+                                   string="Created By"
+                                   widget="many2one_avatar_user"
+                                   context="{'active_test': False}"
+                                   readonly="1"/>
+                            <field name="amount"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   readonly="1"/>
+                            <field name="total_amount"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"/>
+                            <field name="remaining_amount"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="payment_methods"
+                                   readonly="1"/>
+                            <field name="payment_reference"
+                                   readonly="1"/>
+                            <field name="ref"
+                                   readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Contact Details">
+                        <group>
+                            <field name="partner_email" readonly="1"/>
+                            <label for="partner_mobile" string="Mobile"/>
+                            <div class="o_row">
+                                <field name="partner_mobile" readonly="1" widget="phone" options="{'country_field': 'partner_mobile_country_id'}" style="width: 70%;"/>
+                                <field name="partner_mobile_country_id" readonly="1" options="{'no_open': True, 'no_create': True}" style="width: 30%;"/>
+                            </div>
+                            <label for="partner_phone" string="Phone"/>
+                            <div class="o_row">
+                                <field name="partner_phone" readonly="1" widget="phone" options="{'country_field': 'partner_phone_country_id'}" style="width: 70%;"/>
+                                <field name="partner_phone_country_id" readonly="1" options="{'no_open': True, 'no_create': True}" style="width: 30%;"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="partner_address" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Receipt Lines" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list editable="bottom">
+                                    <field name="description"/>
+                                    <field name="part_no"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="discount"/>
+                                    <field name="amount" sum="Total Amount"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+               <!-- <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>--> 
+            </form>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW -->
+    <record id="view_payment_receipt_search" model="ir.ui.view">
+        <field name="name">payment.receipt.search</field>
+        <field name="model">payment.receipt</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="opportunity_id"/>
+                <field name="payment_methods"/>
+
+                <filter name="draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="posted" string="Posted"
+                        domain="[('state', '=', 'posted')]"/>
+                <separator/>
+                <filter name="today" string="Today"
+                        domain="[('date','=',context_today())]"/>
+                <filter name="this_month" string="This Month"
+                        domain="[('date','&gt;=', (context_today().strftime('%%Y-%%m-01')))]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Customer"
+                            name="group_by_partner"
+                            context="{'group_by':'partner_id'}"/>
+                    <filter string="Opportunity"
+                            name="group_by_opportunity"
+                            context="{'group_by':'opportunity_id'}"/>
+                    <filter string="Payment Method"
+                            name="group_by_payment_method"
+                            context="{'group_by':'payment_methods'}"/>
+                    <filter string="Status"
+                            name="group_by_state"
+                            context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_payment_receipt" model="ir.actions.act_window">
+        <field name="name">Advance Payment</field>
+        <field name="res_model">payment.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_payment_receipt_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new payment receipt
+            </p>
+        </field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_invoice_list_names_root"
+              name="Proposals / Invoices"
+              parent="crm.crm_menu_root"
+              sequence="99"/>
+
+    <menuitem id="menu_payment_receipt"
+              name="Advanced Payment"
+              parent="menu_invoice_list_names_root"
+              action="action_payment_receipt"
+              sequence="10"/>
+
+</odoo>

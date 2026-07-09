@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_part_opp_details_wizard_view_form" model="ir.ui.view">
+        <field name="name">crm.part.opp.details.wizard.form</field>
+        <field name="model">crm.part.opp.details.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Part Number Analysis">
+                <style>
+                        .modal-dialog {
+                        max-width: 80% !important;
+                        width: 80% !important;
+                        }
+                </style>
+                <header>
+                </header>
+                <sheet>
+                    <div class="d-flex flex-column gap-2">
+
+                    <!-- Reference -->
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="reference" class="mb-0"/>
+                        <field name="reference" placeholder="Enter Part Number..." class="w-100"/>
+                    </div>
+
+                    <!-- Period under it -->
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="period" class="mb-0"/>
+                        <field name="period" widget="radio" options="{'horizontal': true}"/>
+                    </div>
+
+                    </div>
+                    <hr/>
+                    <div class="row">
+                        <!-- Left half: Opportunities -->
+                        <div class="col-8 border-end">
+                            <h3 class="text-primary mb-3">Opportunities</h3>
+                            <field name="opportunity_ids" readonly="1">
+                                <list create="false" edit="false" delete="false">
+
+                                    <field name="create_date" widget="date" string="Created On" width="8%"/>
+
+                                    <field name="name" string="Opportunity Number" width="6%"/>
+
+                                    <field name="partner_id" string="Client Name" width="50%"/>
+
+                                    <field name="stage_id" string="Stage" width="16%"/>
+
+                                    <field name="analysis_selling_price"
+                                        widget="monetary"
+                                        string="Selling Price (Unit)"
+                                        options="{'currency_field': 'company_currency'}"
+                                        width="20%"/>
+
+                                </list>
+                            </field>
+                        </div>
+                        <!-- Right half: Statistics -->
+                        <div class="col-4">
+                            <h3 class="text-primary mb-3">Statistics</h3>
+                            <group>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="avg_cost" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="avg_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="win_percentage" widget="progressbar"/>
+                                <field name="most_common_vendor_id"/>
+                            </group>
+                            <div class="alert alert-info mt-3" role="alert" invisible="opportunity_ids">
+                                No records found for this part number in the selected period.
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_crm_part_opp_details_wizard" model="ir.actions.act_window">
+        <field name="name">Part's history</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">crm.part.opp.details.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

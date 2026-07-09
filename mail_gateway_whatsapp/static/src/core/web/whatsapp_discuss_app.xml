@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+           <t t-name="mail_gateway_whatsapp.whatsapp_discuss_app">
+               <div class="o_DiscussApp o_DiscussApp_whatsapp" 
+                    t-att-class="{ 'sidebar-open': state.sidebarOpen, 'sidebar-closed': !state.sidebarOpen }"
+                    t-ref="root">
+            
+            <div class="o_DiscussApp_header">
+                <div class="o_DiscussApp_header_left">
+                    <button 
+                        type="button"
+                        class="btn btn-link o_DiscussApp_sidebarToggle" 
+                        t-on-click="toggleSidebar"
+                        title="Toggle sidebar"
+                    >
+                        <i class="fa fa-bars" />
+                    </button>
+                    <h1 class="o_DiscussApp_title">
+                        <i class="fa fa-whatsapp text-success me-2" /> WhatsApp
+                    </h1>
+                </div>
+            </div>
+
+            <div class="o_DiscussApp_content">
+                <div class="o_DiscussApp_sidebar" t-if="state.sidebarOpen">
+                    <div class="o_DiscussApp_sidebar_header">
+                        <h3>WhatsApp Channels</h3>
+                        <div class="o_DiscussApp_sidebar_search">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fa fa-search" />
+                                </span>
+                                <input 
+                                    type="text" 
+                                    class="form-control o_DiscussApp_search_input"
+                                    placeholder="Search contacts..."
+                                    t-att-value="state.searchTerm"
+                                    t-on-input="onSearchInput"
+                                    t-att-autocomplete="off"
+                                />
+                                <button 
+                                    t-if="state.searchTerm"
+                                    class="btn btn-link o_DiscussApp_search_clear" 
+                                    type="button"
+                                    t-on-click="clearSearch"
+                                >
+                                    <i class="fa fa-times" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="o_DiscussApp_sidebar_content">
+                        <t t-if="state.loading">
+                            <div class="text-center p-3"><i class="fa fa-spinner fa-spin"/> Loading...</div>
+                        </t>
+                        <t t-elif="whatsappChannels.length > 0 or (state.searchTerm and state.searchTerm.trim())">
+                            <t t-if="whatsappChannels.length === 0 and state.searchTerm and state.searchTerm.trim()">
+                                <div class="text-center p-3 text-muted">
+                                    <i class="fa fa-search mb-2" />
+                                    <p class="mb-0">No contacts found matching "<t t-esc="state.searchTerm" />"</p>
+                                </div>
+                            </t>
+                            <t t-elif="whatsappChannels.length > 0">
+                                <div class="list-group">
+                                <t t-foreach="whatsappChannels" t-as="channel" t-key="channel.id">
+                                    <button type="button" 
+                                            class="list-group-item list-group-item-action d-flex align-items-center p-2"
+                                            t-att-class="{ active: channel.id === store.discuss.thread?.id }"
+                                            t-on-click="() => selectChannel(channel)">
+                                        
+                                        <div class="flex-shrink-0 me-3 position-relative">
+                                            <img t-att-src="channel.avatarUrl" 
+                                                 class="rounded-circle bg-light" 
+                                                 style="width: 45px; height: 45px; object-fit: cover;" 
+                                                 alt="Avatar"/>
+                                        </div>
+
+                                        <div class="flex-grow-1 min-w-0 overflow-hidden text-start">
+                                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                                <div class="d-flex flex-column flex-grow-1 min-w-0">
+                                                    <h6 class="mb-0 text-truncate fw-bold text-dark">
+                                                        <t t-esc="channel.displayName" />
+                                                    </h6>
+                                                    <small t-if="channel.phone_number" class="text-muted text-truncate">
+                                                        <t t-esc="channel.phone_number" />
+                                                    </small>
+                                                </div>
+                                                <small t-if="channel.needactionCounter > 0" class="badge bg-success rounded-pill ms-1">
+                                                    <t t-esc="channel.needactionCounter" />
+                                                </small>
+                                            </div>
+                                            <p t-if="channel.lastMessage" class="mb-0 small text-muted text-truncate">
+                                                <t t-esc="channel.lastMessage.preview" />
+                                            </p>
+                                        </div>
+                                    </button>
+                                </t>
+                                </div>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <div class="text-center p-3 text-muted">No WhatsApp channels yet</div>
+                        </t>
+                    </div>
+                </div>
+
+                <div class="o_DiscussApp_main">
+                    <t t-if="state.error">
+                        <div class="alert alert-danger m-3" role="alert">
+                            <t t-esc="state.error" />
+                        </div>
+                    </t>
+                    
+                    <t t-elif="currentThread">
+                        <div class="d-flex flex-column h-100">
+                            <div class="o_DiscussApp_thread_header flex-shrink-0 p-2 border-bottom bg-white d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center flex-grow-1">
+                                    <img t-att-src="currentThread.avatarUrl" 
+                                         class="rounded-circle me-2" 
+                                         style="width: 35px; height: 35px; object-fit: cover;" />
+                                    <div class="d-flex flex-column flex-grow-1">
+                                        <AutoresizeInput
+                                            className="'o-mail-Discuss-threadName fw-bolder flex-shrink-1 text-dark py-0 fs-5 mb-0'"
+                                            enabled="currentThread.channel_type === 'gateway'"
+                                            onValidate.bind="renameThread"
+                                            value="currentThread.displayName"
+                                        />
+                                        <small t-if="currentThread.phone_number" class="text-muted">
+                                            <t t-esc="currentThread.phone_number" />
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="o-mail-Discuss-headerActions flex-shrink-0 d-flex align-items-center ms-1">
+                                    <t t-set="partitionedActions" t-value="threadActions.partition"/>
+                                    <span t-if="partitionedActions.quick.length" class="o-mail-Discuss-headerActionsGroup btn-group border border-dark">
+                                        <t t-set="groupBefore" t-value="true"/>
+                                        <t t-foreach="partitionedActions.quick" t-as="action" t-key="action.id" t-call="mail_gateway_whatsapp.whatsapp_discuss_app.action">
+                                            <t t-set="action" t-value="action"/>
+                                        </t>
+                                    </span>
+                                    <t t-else="" t-set="groupBefore" t-value="false"/>
+                                    <span t-if="groupBefore" class="text-muted align-self-stretch ms-2 me-1"/>
+                                    <span t-if="partitionedActions.other.length" class="o-mail-Discuss-headerActionsGroup btn-group border border-dark">
+                                        <t t-set="groupBefore" t-value="true"/>
+                                        <t t-foreach="partitionedActions.other" t-as="action" t-key="action.id" t-call="mail_gateway_whatsapp.whatsapp_discuss_app.action">
+                                            <t t-set="action" t-value="action"/>
+                                        </t>
+                                    </span>
+                                    <t t-else="" t-set="groupBefore" t-value="false"/>
+                                    <span t-if="groupBefore" class="text-muted align-self-stretch ms-2 me-1"/>
+                                    <t t-foreach="partitionedActions.group.slice().reverse()" t-as="group" t-key="group_index">
+                                        <span t-if="group.length" class="o-mail-Discuss-headerActionsGroup btn-group border border-dark">
+                                            <t t-foreach="group" t-as="action" t-key="action.id" t-call="mail_gateway_whatsapp.whatsapp_discuss_app.action">
+                                                <t t-set="action" t-value="action"/>
+                                            </t>
+                                        </span>
+                                        <span t-if="!group_last" class="text-muted align-self-stretch ms-2 me-1"/>
+                                    </t>
+                                </div>
+                            </div>
+                            
+                            <div class="o_DiscussApp_thread_content d-flex flex-grow-1 overflow-hidden">
+                                <div class="flex-grow-1 position-relative overflow-auto d-flex flex-column" 
+                                     style="min-height: 0; background-color: #efeae2;">
+                                    <div class="flex-grow-1 overflow-auto">
+                                        <Thread thread="currentThread" />
+                                    </div>
+                                    <div class="o_DiscussApp_thread_composer flex-shrink-0">
+                                        <Composer composer="currentThread.composer" 
+                                                  autofocus="true"
+                                                  className="'o-discussApp'" />
+                                    </div>
+                                </div>
+                                
+                                <t t-if="threadActions.activeAction?.componentCondition" t-attf-class="{{ threadActions.activeAction.panelOuterClass }}" class="o-mail-Discuss-panelContainer h-100 border-start border-secondary flex-shrink-0" style="width: 300px; min-width: 280px; max-width: 400px;">
+                                    <t t-component="threadActions.activeAction.component" thread="currentThread" t-props="threadActions.activeAction.componentProps"/>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                    
+                    <t t-else="">
+                        <div class="o_DiscussApp_empty">
+                            <div class="text-center">
+                                <i class="fa fa-whatsapp fa-5x text-muted mb-3" />
+                                <h3>Welcome to WhatsApp</h3>
+                                <p>Select a channel to start messaging</p>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add ChatHub to display chat windows when opened from messaging menu -->
+        <ChatHub/>
+    </t>
+    
+    <t t-name="mail_gateway_whatsapp.whatsapp_discuss_app.action">
+        <button class="btn px-1 btn-group-item btn-secondary bg-inherit m-0 border-0" t-attf-class="{{ action.isActive ? 'o-isActive' : '' }}" t-att-disabled="action.disabledCondition" t-att-title="action.name" t-att-name="action.id" t-on-click="() => action.onSelect()">
+            <i t-if="action.iconLarge" t-att-class="action.iconLarge"/> <span t-if="action.text" t-esc="action.text"/>
+        </button>
+    </t>
+</templates>

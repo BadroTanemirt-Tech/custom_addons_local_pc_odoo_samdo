@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_car_brand" model="ir.actions.act_window">
+        <field name="name">Cars Brands</field>
+        <field name="res_model">car.brand</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+    <record id="action_car_model" model="ir.actions.act_window">
+        <field name="name">Car Models</field>
+        <field name="res_model">car.model</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_car_engine" model="ir.actions.act_window">
+        <field name="name">Engines</field>
+        <field name="res_model">car.engine</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem 
+        id="menu_car_management"
+        name="Cars Management"
+        parent="stock.menu_stock_root"
+        sequence="10"/>
+    <menuitem 
+        id="menu_car_brand"
+        name="Car Brands"
+        parent="menu_car_management"
+        action="action_car_brand"
+        sequence="10"/>
+    <menuitem 
+        id="menu_car_model"
+        name="Car Models"
+        parent="menu_car_management"
+        action="action_car_model"
+        sequence="20"/>
+    <menuitem 
+        id="menu_car_engine"
+        name="Engines"
+        parent="menu_car_management"
+        action="action_car_engine"
+        sequence="30"/>
+</odoo>

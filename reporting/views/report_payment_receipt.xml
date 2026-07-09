@@ -1,0 +1,494 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_payment_receipt_modern" model="report.paperformat">
+        <field name="name">Advance Payment Modern</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">30</field>
+        <field name="margin_bottom">38</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">20</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_payment_receipt" model="ir.actions.report">
+        <field name="name">Advance Payment</field>
+        <field name="model">payment.receipt</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">reporting.report_payment_receipt_document</field>
+        <field name="report_file">reporting.report_payment_receipt_document</field>
+        <field name="binding_model_id" ref="model_payment_receipt"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_payment_receipt_modern"/>
+    </record>
+
+    <template id="report_payment_receipt_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+              <t t-set="opp" t-value="o.opportunity_id"/>
+              <t t-set="is_header_line_discount" t-value="opp.discount_type == 'line'"/>
+              <t t-set="show_line_discount_details" t-value="any(l.discount > 0 for l in o.line_ids) or is_header_line_discount"/>
+              
+              <t t-set="sub_total" t-value="sum(l.unit_price * l.quantity for l in o.line_ids)"/>
+              <t t-set="discount_amount" t-value="0.0"/>
+              <t t-if="opp.discount_type == 'percentage'">
+                  <t t-set="discount_amount" t-value="sub_total * (opp.discount_percentage or 0.0) / 100.0"/>
+              </t>
+              <t t-elif="opp.discount_type == 'fixed'">
+                  <t t-set="discount_amount" t-value="opp.discount_fixed_amount or 0.0"/>
+              </t>
+              <t t-elif="opp.discount_type == 'line'">
+                  <t t-set="discount_amount" t-value="sum((l.unit_price * l.quantity) * (l.discount / 100.0) for l in o.line_ids)"/>
+              </t>
+              
+              <t t-set="sub_total_after_discount" t-value="sub_total - discount_amount"/>
+              <t t-set="vat_amount" t-value="sub_total_after_discount * 0.05"/>
+              <t t-set="grand_total" t-value="sub_total_after_discount + vat_amount"/>
+
+              <t t-set="discount_percent_for_label"
+                 t-value="(opp.discount_percentage or 0.0) if opp.discount_type == 'percentage' else ((discount_amount / sub_total) * 100.0 if sub_total else 0.0)"/>
+              
+              <!-- Setup columns visibility - using invoice defaults if no invoice linked -->
+              <t t-set="inv" t-value="o.invoice_ids[0] if o.invoice_ids else False"/>
+              <t t-set="show_ref" t-value="inv.show_reference_column if inv else True"/>
+              <t t-set="show_nature" t-value="inv.show_nature_of_part_column if inv else True"/>
+              <t t-set="desc_width" t-value="38 + (0 if show_ref else 15) + (0 if show_nature else 10)"/>
+
+                                <div class="header">
+                    <style>
+                        .page{  display: flex; flex-direction: column; justify-content: space-between; min-height: 297mm; height: 297mm; position: relative; box-sizing: border-box; }
+                            .company-header {
+                                                width: 100%;
+                                                border-color: white !important;
+                                                table-layout: fixed;
+                                            }
+
+                                            .company-header td {
+                                                vertical-align: middle;
+                                                border: none !important;
+                                            }
+                            .company-logo,
+                            .company-banner {
+                                width: 300px;
+                            }
+
+                            .company-logo img,
+                            .company-banner img {
+                                width: 100%;
+                                height: auto;
+                                border: none !important;
+                                display: block;
+                            }
+
+                            .quotation-title {
+                                text-align: center;
+                                vertical-align: middle;
+                                    line-height: 1.2;
+                            }
+                        .header-separator { width: 100%; height: 1px; background-color: #E31E24; margin-bottom: 12px; clear: both; margin-top: 8px;}
+                        .clearfix { clear: both; }
+                    </style>
+                        <table class="company-header">
+                            <tr>
+                                <td class="company-logo">
+                                    <img src="/reporting/static/img/header.png" alt="Company Logo"/>
+                                </td>
+
+                                <td class="quotation-title" t-att-style="'' if o.show_header_banner else 'width: 40%; text-align: right; vertical-align: middle;'">
+                                    <span style="font-size:22px;font-weight:bold;color:#E31E24;font-family:Arial,sans-serif;letter-spacing:1px;">
+                                        Advance Payment
+                                    </span>
+                                    <br/>
+
+                                    <span style="font-size:22px;color:#E31E24;font-family:Arial,sans-serif;font-weight:bold;">
+                                        إيصال دفع                                  
+                                    </span>
+                                    <br/>
+
+                                    <span style="font-size:8px;font-weight:200;color:#333;font-family:Arial,sans-serif;letter-spacing:2px;">
+                                        TRN No: 105075358900003
+                                    </span>
+                                </td>
+
+                                <td class="company-banner" t-if="o.show_header_banner">
+                                    <img src="/reporting/static/img/banner.png" alt="Company Banner"/>
+                                </td>
+                            </tr>
+                        </table>
+                    <div class="header-separator"/>
+                </div>
+
+                <div class="footer">
+                    <style>
+                        .footer { border: none !important; padding: 0 !important; margin: 0 !important; }
+                        .footer-container { width: 100%; border: none !important; margin: 0 !important; padding: 0 !important; }
+                        .footer-contact { width: 100%; text-align: center; font-size: 10px; background-color: #E31E24 !important; color: white !important; padding: 8px; border: none !important; }
+                        .footer-contact table { width: 100%; border: none !important; border-collapse: collapse !important; background-color: transparent !important;}
+                        .footer-contact td { border: none !important; color: white !important; padding: 4px; background-color: transparent !important; }
+                        .footer-logos { width: 100%; margin-top: 15px; text-align: center; border: none !important; }
+                        .footer-logos img { width: 100%; max-width: 900px; border: none !important; }
+                        .page-number { text-align: center; font-size: 12px; color: #666; margin-top: 8px; }
+                        .page-wrapper {
+                                min-height: 297mm;
+                                height: 297mm;
+                                position: relative;
+                                padding: 5mm 10mm 85mm 10mm;
+                                box-sizing: border-box;
+                            }
+                        .totals-table, .totals-table tbody, .totals-table tr, .totals-table td {
+                                border-collapse: collapse !important;
+                                border: none !important;
+                                border-top: none !important;
+                                border-bottom: none !important;
+                                border-left: none !important;
+                                border-right: none !important;
+                                outline: none !important;
+                                background-color: transparent !important;
+                                border-color: white !important;
+                            }
+                      
+                    </style>
+                    <div class="footer-container">
+                        <div class="footer-contact">
+                            <table cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: separate !important; border-spacing: 0 !important; border: none !important; background-color: transparent !important;">
+                                <tr style="border: none !important;">
+                                    <td style="text-align: left; width: 30%; vertical-align: middle; border: 1px solid #E31E24 !important; padding: 0px !important;">
+                                        <strong>+971 488 679 08</strong>
+                                    </td>
+                                    
+                                    <td style="text-align: center; width: 40%; vertical-align: middle; border: 1px solid #E31E24 !important; padding: 0px !important;">
+                                        <div style="display: inline-block; text-align: left;">
+                                            <strong>Shop 17, Al Asmawi Commercial Building 1,<br/>Ras Al Khour Industrial Area 2, Dubai, UAE</strong>
+                                        </div>
+                                    </td>
+                                    
+                                    <td style="text-align: right; width: 30%; vertical-align: middle; border: 1px solid #E31E24 !important; padding: 0px !important;">
+                                        <div style="display: inline-block; text-align: left;">
+                                            <strong>sales@samdo.ae</strong>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="footer-logos">
+                            <img src="/reporting/static/img/Logos.png" alt="Brand Logos"/>
+                        </div>
+                        <div class="page-number">Page <span class="page"/> of <span class="topage"/></div>
+                    </div>
+                </div>
+
+                <div class="article o_report_layout_clean" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <div class="page" style="position: relative;">
+                        <style>
+                            body { font-family: Arial, sans-serif; font-size: 14px; }
+                            .info-section { width: 100%; margin-bottom: 15px; overflow: hidden; border: none !important; }
+                            .info-block-gray { background-color: #f5f5f5; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid #e8e8e8; }
+                            .invoice-to-block { float: left; width: 48%; }
+                            .invoice-no-block { float: right; width: 48%; }
+                            .info-block-gray .block-title { font-size: 14px; font-weight: bold; color: #333; margin-bottom: 10px; }
+                            .info-block-gray .field-row { display: table; width: 100%; margin-bottom: 8px; font-size: 13px; }
+                            .info-block-gray .label { display: table-cell; width: 115px; vertical-align: top; padding-top: 6px; font-weight: bold; }
+                            .info-block-gray .field-value-box { display: table-cell; background-color: #e8e8e8; border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: normal; word-wrap: break-word; word-break: break-word; width: auto; }
+                            .items-table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 15px; font-size: 13px; table-layout: fixed; }
+                            .items-table thead { background-color: #E31E24; color: white; }
+                            .items-table th { padding: 8px 6px; text-align: center; font-weight: bold; border: 1px solid solid black; }
+                            .items-table tbody tr:nth-child(odd) { background-color: #F5F5F5; }
+                            .items-table tbody tr:nth-child(even) { background-color: #E8E8E8; }
+                            .items-table td { padding: 6px; text-align: center; border: 1px solid #ccc; }
+                            .items-table td.text-left { text-align: left; }
+
+                            .last-page-block { width: 100%; margin-top: 20px; bottom: 0;}
+                            .totals-table { width: 100%; border-collapse: collapse !important; border: none !important; }
+                            .totals-table td { padding: 5px; text-align: right; font-weight: bold; border: none !important; outline: none !important; border-collapse: collapse !important; background-color: transparent !important; }
+                            .grand-total-row td { background-color: #E31E24 !important; color: white !important; border: none !important; outline: none !important; border-color:#E31E24 !important; }
+
+                            .footer-tc { font-size: 11px; color: #333; }
+                            .footer-tc .tc-title { font-weight: bold; margin-bottom: 6px; }
+                            .footer-tc ol { margin: 0; padding-left: 20px; line-height: 1.4; }
+
+                            .footer-signatures { margin-top: 30px; overflow: hidden; margin-bottom: 20px; text-align: center; clear: both; }
+                            .footer-sig-left { float: left; width: 45%; text-align: center; }
+                            .footer-sig-right { float: right; width: 45%; text-align: center;page-break-inside: avoid; }
+                            .footer-tc,
+
+                            .footer-signatures,
+                            .footer-sig-left,
+                            .footer-sig-right {
+                                border: none !important;
+                            }
+
+                            .sig-label { font-weight: bold; font-size: 14px; text-transform: uppercase; margin-bottom: 5px; }
+                            .company-sig-text { font-size: 10px; font-weight: bold; color: #333; line-height: 1.2; margin-bottom: 60px; }
+                            .customer-sig-spacer { margin-bottom: 100px; }
+                            .sig-line { border-bottom: 2px solid #000; width: 80%; margin: 0 auto; }
+                            .signature-image-wrap { 
+                                position: relative; 
+                                width: 100%;
+                                min-height: 190px;
+                                text-align: center;
+                                z-index: 1; 
+                                margin-top: -65px;
+                            }
+                            .signature-image-wrap img { 
+                                 position: relative;
+                                    display: inline-block;
+                                    max-height: 190px;
+                                    max-width: 150%;
+                                    z-index: 5;
+                                                        }
+                            .sig-line-overlay { 
+                                position: absolute;
+                                    top: 95px; 
+                                    left: 10%;
+                                    width: 80%;
+                                    height: 2px;
+                                    background-color: #000;
+                                    z-index: -1;
+                                                }
+
+                            .sig-img-container {
+                                position: absolute;
+                                top: 0;
+                                left: 0;
+                                width: 100%;
+                                height: 190px;
+                                text-align: center;
+                                z-index: 5;
+                            }
+
+                            .sig-img-container img { 
+                                max-height: 190px; 
+                                max-width: 150%;
+                            }
+                             .footer-contact {
+                                width: 100%;
+                                background-color: #E31E24 !important;
+                                color: white !important;
+                                padding: 12px;
+                                text-align: center;
+                                font-size: 14px;
+                                border: none !important;
+                            }
+                            .footer-contact table {
+                                width: 100%;
+                                background-color: #E31E24 !important;
+                                color: white !important;
+                                border-collapse: collapse !important;
+                                border: none !important;
+                            }
+                            .footer-contact tbody, .footer-contact tr, .footer-contact td {
+                                background-color: #E31E24 !important;
+                                border-color: #E31E24 !important;
+                                border: none !important;
+                                color: white !important;
+                                padding: 4px;
+                            }
+                            .page-number { text-align: center; font-size: 12px; color: #666; margin-top: 8px; }
+                        </style>
+
+                        <div class="info-section">
+                            <div class="invoice-to-block">
+                                <div class="info-block-gray">
+                                    <div class="field-row">
+                                        <span class="label">Name:</span>
+                                        <span class="field-value-box">
+                                            <t t-esc="((o.partner_id.title.shortcut or o.partner_id.title.name or '') + ' ' + (o.partner_id.name or '')).strip().upper()"/>
+                                        </span>
+                                    </div>
+                                    <div class="field-row">
+                                        <span class="label">Phone:</span>
+                                        <span class="field-value-box"><t t-esc="o.partner_phone or o.partner_mobile or ''"/></span>
+                                    </div>
+                                    <t t-if="o.partner_id.custom_street or o.partner_id.custom_city">
+                                        <div class="field-row">
+                                            <span class="label">Address:</span>
+                                            <span class="field-value-box">
+                                                <t t-set="full_street" t-value="', '.join(filter(None, [
+                                                    o.partner_id.custom_street ,
+                                                    o.partner_id.custom_city
+                                                ]))"/>
+                                                <t t-esc="((full_street or '')).upper()"/>
+                                            </span>
+                                        </div>
+                                    </t>
+                                    <t t-if="o.partner_id.custom_state or o.partner_id.custom_country">
+                                        <div class="field-row">
+                                            <span class="label">State / Country:</span>
+                                            <span class="field-value-box">
+                                                <t t-set="partner_state_country" t-value="', '.join(filter(None, [
+                                                    o.partner_id.custom_state.name if o.partner_id.custom_state else '',
+                                                    o.partner_id.custom_country.name if o.partner_id.custom_country else ''
+                                                ]))"/>
+                                                <t t-esc="(partner_state_country or '').upper()"/>
+                                            </span>
+                                        </div>
+                                    </t>
+                                    <t t-if="o.partner_id.trn">
+                                        <div class="field-row">
+                                            <span class="label">TRN:</span>
+                                            <span class="field-value-box"><t t-esc="o.partner_id.trn"/></span>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="invoice-no-block">
+                                <div class="info-block-gray">
+                                    <div class="block-title">Receipt No°: <t t-esc="o.name"/></div>
+                                    <div class="field-row"><span class="label">Payment:</span>
+                                        <span class="field-value-box"><t t-esc="o.get_payment_methods_display_label()"/></span>
+                                    </div>
+                                    <div class="field-row"><span class="label">Salesperson:</span>
+                                        <span class="field-value-box"><t t-esc="o.opportunity_id.user_id.name if o.opportunity_id.user_id else ''"/></span>
+                                    </div>
+                                    <div class="field-row"><span class="label">Receipt Date:</span>
+                                        <span class="field-value-box"><t t-esc="o.date.strftime('%d %B %Y') if o.date else ''"/></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="clearfix"/>
+                        </div>
+
+                        <!-- Car details from opportunity -->
+                        <t t-set="car_snap" t-value="inv._get_car_snapshot_from_lead(opp) if inv else {'show_car_details': False}"/>
+                        <div t-if="car_snap['show_car_details']" 
+                            class="row" 
+                            style="width:100%; margin-bottom:10px; font-size:13px; background-color:#f5f5f5; border-radius:8px; padding:10px 14px; margin-left: 0; margin-right: 0;">
+                            
+                            <div class="col-4">
+                                <strong style="display:block; margin-bottom: 4px; color: #555;">Brand</strong>
+                                <img t-if="car_snap['car_brand_logo']"
+                                     t-att-src="image_data_uri(car_snap['car_brand_logo'])"
+                                     alt="Brand Logo"
+                                     style="max-height: 28px; max-width: 100px; object-fit: contain; display:block;"/>
+                                <span t-elif="car_snap['car_brand_name']" t-esc="car_snap['car_brand_name']"/>
+                                <span t-else="">-</span>
+                            </div>
+                            
+                            <div class="col-4">
+                                <strong style="display:block; margin-bottom: 4px; color: #555;">Car Model</strong>
+                                <span t-esc="car_snap['car_model_name'] or '-'"/>
+                            </div>
+                            
+                            <div class="col-4">
+                                <strong style="display:block; margin-bottom: 4px; color: #555;">Chassis</strong>
+                                <span t-esc="car_snap['car_chassis'] or '-'"/>
+                            </div>
+                        </div>
+
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%;">No</th>
+                                    <th t-attf-style="width:{{desc_width}}%;">Description of Items</th>
+                                    <th t-if="show_ref" style="width:15%;">Part No</th>
+                                    <!--<th style="width:12%;">Status</th> -->
+                                    <th style="width:8%;">Qty</th>
+                                    <th style="width:12%;">Unit Price</th>
+                                    <th style="width:12%;">Amount</th> 
+                                    <th t-if="show_line_discount_details" style="width:8%;">Disc.%</th>
+                                    <th t-if="show_line_discount_details" style="width:12%;">Final Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.line_ids" t-as="line">
+                                    <tr>
+                                        <td><t t-esc="line_index + 1"/></td>
+                                        <td class="text-left"><t t-esc="(line.description or '').upper()"/></td>
+                                        <td t-if="show_ref"><t t-esc="(line.part_no or '').upper()"/></td>
+                                        <td><t t-esc="'{:,.2f}'.format(line.quantity)"/></td>
+                                        <td><t t-esc="'{:,.2f}'.format(line.unit_price)"/></td>
+                                        <td><t t-esc="'{:,.2f}'.format(line.unit_price * line.quantity)"/></td>
+                                        
+                                        <t t-if="show_line_discount_details">
+                                            <td><t t-esc="line.discount or 0.0"/>%</td>
+                                            <td><t t-esc="'{:,.2f}'.format(line.amount)"/></td>
+                                        </t>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="last-page-block">
+                            <div style="overflow: hidden; margin-bottom: 15px;">
+                                <div class="footer-tc" style="float: left; width: 50%; margin: 0;">
+                                    <div class="tc-title" style="page-break-inside: avoid;">Terms &amp; Conditions</div>
+                                    <ol style="padding-left: 15px;">
+                                        <li>This receipt is for payment received against the specified opportunity/invoice.</li>
+                                        <li>Goods are sold subject to the terms and conditions mentioned in the invoice.</li>
+                                        <li>Thank you for your business!</li>
+                                    </ol>
+                                </div>
+
+                                <div class="totals" style="float: right; width: 40%; margin: 0;page-break-inside: avoid;">
+                                    <table class="totals-table" style="border: 0 !important; border-collapse: collapse !important;">
+                                        <tr>
+                                            <td style="width: 50%;border: 0 !important;"><strong>Subtotal</strong></td>
+                                            <td style="width: 50%;border: 0 !important;"><t t-esc="'{:,.2f}'.format(sub_total)"/> AED</td>
+                                        </tr>
+                                        <t t-if="not is_header_line_discount and discount_amount > 0">
+                                            <tr>
+                                                <td style="border: 0 !important;">
+                                                    <strong t-if="opp.discount_type == 'fixed'">Discount</strong>
+                                                    <strong t-else="">Discount <t t-esc="'{:.0f}'.format(discount_percent_for_label)"/>%:</strong>
+                                                </td>
+                                                <td style="border: 0 !important;">- <t t-esc="'{:,.2f}'.format(discount_amount)"/> AED</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="border: 0 !important;"><strong>Taxable Amount</strong></td>
+                                                <td style="border: 0 !important;"><t t-esc="'{:,.2f}'.format(sub_total_after_discount)"/> AED</td>
+                                            </tr>
+                                        </t>
+                                        <tr>
+                                            <td style="border: 0 !important;"><strong>VAT 5%</strong></td>
+                                            <td style="border: 0 !important;"><t t-esc="'{:,.2f}'.format(vat_amount)"/> AED</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 0 !important; padding-top: 10px;"><strong>Advance Payment</strong></td>
+                                            <td style="border: 0 !important; padding-top: 10px; color: #E31E24;"><strong><t t-esc="'{:,.2f}'.format(o.amount)"/> AED</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 0 !important;"><strong>Amount Due:</strong></td>
+                                            <td style="border: 0 !important;"><t t-esc="'{:,.2f}'.format(o.remaining_amount)"/> AED</td>
+                                        </tr>
+                                        <tr class="grand-total-row">
+                                            <td style="border: 0 !important;"><strong>GRAND TOTAL</strong></td>
+                                            <td style="border: 0 !important;"><t t-esc="'{:,.2f}'.format(grand_total)"/> AED</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="clearfix"/>
+                        <div style="page-break-inside: avoid;" >    
+                            <div class="footer-signatures" style="width: 100%; clear: both;">
+                                <div class="footer-sig-left">
+                                    <div class="sig-label">Customer</div>
+                                    <div class="company-sig-text">SIGNATURE<br/></div>
+                                    <div class="sig-line" style="margin-top: 90px;" ></div>
+                                </div>
+                                <div class="footer-sig-right">
+                                    <div class="sig-label">SAMDO AUTO SPARE PARTS TRADING LLC</div>
+                                    <div class="company-sig-text">SIGNATURE/ STAMP<br/></div>
+                                        <t t-if="opp.user_id and opp.user_id.signature_stamp">
+                                            <div class="signature-image-wrap">
+                                                <div class="sig-line-overlay"></div>
+                                                <img t-att-src="image_data_uri(opp.user_id.signature_stamp)" alt="Signature and Stamp"/>
+                                            </div>
+                                        </t>
+                                    
+                                    <t t-else="">
+                                        <div class="sig-line" style="margin-top: 90px;"></div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

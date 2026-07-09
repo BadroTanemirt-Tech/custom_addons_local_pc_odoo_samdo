@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_inherit_reporting" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit.reporting</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_temporary_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="type != 'opportunity'">
+                    <field name="temporary_invoice_count" widget="statinfo" string="Invoices"/>
+                </button>
+                
+                <button name="action_view_smart_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="invoice_count_smart == 0">
+                    <field name="invoice_count_smart" widget="statinfo" string="Real Invoices"/>
+                </button>
+
+                <button name="action_view_smart_proposals" type="object" class="oe_stat_button" icon="fa-file-pdf-o" invisible="type != 'opportunity'">
+                    <field name="proposal_count_smart" widget="statinfo" string="Proposals"/>
+                </button>
+
+                <button name="action_view_payment_receipt" type="object" class="oe_stat_button" icon="fa-money" invisible="type != 'opportunity' or payment_receipt_count == 0">
+                    <field name="payment_receipt_count" widget="statinfo" string="Receipt"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//field[@name='priority'][@widget='priority']" position="after">
+                <field name="invoice_generated" invisible="1"/>
+                <field name="show_proposal_button" invisible="1"/>
+                <field name="show_resend_button" invisible="1"/>
+                <field name="show_receipt_button" invisible="1"/>
+
+                <button name="action_send_proposal"
+                        string="Send Proposal"
+                        type="object"
+                        class="btn-primary mt-2"
+                        icon="fa-file-pdf-o"
+                        invisible="not show_proposal_button"/>
+
+                <button name="action_open_resend_wizard"
+                        string="Resend Proposal"
+                        type="object"
+                        class="btn-secondary mt-2"
+                        icon="fa-refresh"
+                        invisible="not show_resend_button"/>
+
+                <button name="action_open_invoice_wizard"
+                        string="Download Invoice"
+                        type="object"
+                        class="btn-primary mt-2"
+                        icon="fa-download"
+                        invisible="not show_download_invoice_button or invoice_generated"/>
+
+                <button name="action_open_invoice_wizard"
+                        string="Invoice Created"
+                        type="object"
+                        class="btn-success mt-2"
+                        icon="fa-check"
+                        invisible="not show_download_invoice_button or not invoice_generated"/>
+
+                <button name="action_create_payment_receipt"
+                        string="Advance Payment"
+                        type="object"
+                        class="btn-primary mt-2"
+                        invisible="not show_receipt_button or payment_receipt_count &gt; 0"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

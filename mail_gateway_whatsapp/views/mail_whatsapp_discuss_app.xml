@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="whatsapp_discuss_client_action" model="ir.actions.client">
+        <field name="name">WhatsApp</field>
+        <field name="tag">mail_gateway_whatsapp.discuss</field>
+        <field name="res_model">discuss.channel</field>
+        <field name="path">discuss-whatsapp</field>
+    </record>
+
+    <record id="whatsapp_discuss_menu_tab" model="ir.ui.menu">
+        <field name="name">WhatsApp</field>
+        <field name="parent_id" ref="mail.menu_root_discuss"/>
+        <field name="action" ref="whatsapp_discuss_client_action"/>
+        <field name="sequence">50</field> 
+        <field name="groups_id" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="menu_whatsapp_app" model="ir.ui.menu">
+        <field name="name">WhatsApp</field>
+        <field name="action" ref="whatsapp_discuss_client_action"/>
+        <field name="sequence">50</field>
+        <field name="web_icon">mail_gateway_whatsapp,static/description/icon.png</field>
+    </record>
+</odoo>

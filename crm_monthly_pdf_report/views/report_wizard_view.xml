@@ -1,0 +1,42 @@
+<odoo>
+    <record id="view_crm_monthly_report_wizard_form" model="ir.ui.view">
+        <field name="name">crm.monthly.report.wizard.form</field>
+        <field name="model">crm.monthly.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate CRM Report">
+                <group>
+                    <group string="Date Range">
+                        <field name="period_type" widget="radio"/>
+                        <field name="month" invisible="period_type != 'month'"/>
+                        <field name="week_date" invisible="period_type != 'week'"/>
+                        <field name="date_from" invisible="period_type != 'range'"/>
+                        <field name="date_to" invisible="period_type != 'range'"/>
+                    </group>
+                    <group string="Report Sections (Check to show)">
+                        <field name="show_key_metrics"/>
+                        <field name="show_contacts"/>
+                        <field name="show_brands"/>
+                        <field name="show_opportunity_overview"/>
+                        <field name="show_pipeline"/>
+                        <field name="show_lost_reasons"/>
+                        <field name="show_sales_overview"/>
+                        <field name="show_brand_performance"/>
+                        <field name="show_salesperson"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print_report" type="object"
+                            string="Generate Report" class="btn-primary" icon="fa-print"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_crm_monthly_report_wizard" model="ir.actions.act_window">
+        <field name="name">Generate CRM Report</field>
+        <field name="res_model">crm.monthly.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

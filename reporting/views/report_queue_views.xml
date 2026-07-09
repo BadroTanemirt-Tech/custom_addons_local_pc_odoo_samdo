@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_report_generation_queue_list" model="ir.ui.view">
+        <field name="name">report.generation.queue.list</field>
+        <field name="model">report.generation.queue</field>
+        <field name="arch" type="xml">
+            <list string="Report Queue"
+                  create="false"
+                  edit="false"
+                  delete="false">
+                  
+                <field name="create_date" string="Requested At" readonly="1"/>
+                <field name="res_model" readonly="1"/>
+                <field name="res_id" readonly="1"/>
+                <field name="report_name" readonly="1"/>
+                <field name="source" readonly="1"/>
+                <field name="user_id" readonly="1"/>
+
+                <field name="status"
+                       widget="badge"
+                       readonly="1"
+                       decoration-info="status == 'pending'"
+                       decoration-warning="status == 'processing'"
+                       decoration-success="status == 'completed'"
+                       decoration-danger="status == 'failed'"/>
+
+                <field name="attachment_id" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_report_generation_queue_form" model="ir.ui.view">
+        <field name="name">report.generation.queue.form</field>
+        <field name="model">report.generation.queue</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <field name="create_date" readonly="1"/>
+                        <field name="res_model" readonly="1"/>
+                        <field name="res_id" readonly="1"/>
+                        <field name="report_name" readonly="1"/>
+                        <field name="user_id" readonly="1"/>
+                        <field name="source" readonly="1"/>
+                        <field name="status" readonly="1"/>
+                        <field name="attachment_id" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_report_generation_queue" model="ir.actions.act_window">
+        <field name="name">Report Generation Queue</field>
+        <field name="res_model">report.generation.queue</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_report_generation_queue"
+              name="Report Queue"
+              parent="reporting.menu_invoice_list_names_root"
+              action="action_report_generation_queue"
+              sequence="100"/>
+
+</odoo>

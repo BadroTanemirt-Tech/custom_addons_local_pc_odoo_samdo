@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- List View -->
+        <record id="view_crm_stage_config_list" model="ir.ui.view">
+            <field name="name">crm.stage.config.list</field>
+            <field name="model">crm.stage.config</field>
+            <field name="arch" type="xml">
+                <list string="Stage Management" default_order="sequence,id">
+                    <field name="sequence" string="Seq"/>
+                    <field name="stage_id" string="Stage" required="1"/>
+                    <field name="active" widget="boolean_toggle"/>
+                    <field name="time_limit_hours" string="H"/>
+                    <field name="time_limit_minutes" string="M"/>
+                    <field name="time_limit_seconds" string="S"/>
+                    <field name="enable_timer" widget="boolean_toggle"/>
+                    <field name="enable_auto_transition" widget="boolean_toggle"/>
+                    <field name="target_stage_id" string="Target Stage"/>
+                    <field name="yellow_threshold" string="Yellow %"/>
+                    <field name="orange_threshold" string="Orange %"/>
+                    <field name="red_threshold" string="Red %"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="view_crm_stage_config_form" model="ir.ui.view">
+            <field name="name">crm.stage.config.form</field>
+            <field name="model">crm.stage.config</field>
+            <field name="arch" type="xml">
+                <form string="Stage Configuration">
+                    <header>
+                        <button name="toggle_active" type="object" string="Archive" 
+                                class="oe_stat_button" icon="fa-archive"
+                                invisible="not active"/>
+                        <button name="toggle_active" type="object" string="Unarchive" 
+                                class="oe_stat_button" icon="fa-archive"
+                                invisible="active"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name" required="1"/>
+                                <field name="stage_id" required="1" options="{'no_create': True}"/>
+                                <field name="active" widget="boolean_toggle"/>
+                                <field name="sequence" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="description" placeholder="Add notes about this stage configuration..."/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Timer Settings" name="timer_settings">
+                                <group>
+                                    <group string="Time Limits">
+                                        <field name="enable_timer" widget="boolean_toggle"/>
+                                        <div invisible="not enable_timer">
+                                            <label for="time_limit_hours" string="Time Limit (HH:MM:SS)"/>
+                                            <div class="row">
+                                                <div class="col-4">
+                                                    <field name="time_limit_hours" 
+                                                           required="enable_timer"
+                                                           readonly="not enable_timer"
+                                                           placeholder="00"
+                                                           widget="integer"
+                                                           options="{'min': 0}"/>
+                                                    <label for="time_limit_hours" string="Hours"/>
+                                                </div>
+                                                <div class="col-4">
+                                                    <field name="time_limit_minutes" 
+                                                           required="enable_timer"
+                                                           readonly="not enable_timer"
+                                                           placeholder="00"
+                                                           widget="integer"
+                                                           options="{'min': 0, 'max': 59}"/>
+                                                    <label for="time_limit_minutes" string="Minutes (0-59)"/>
+                                                </div>
+                                                <div class="col-4">
+                                                    <field name="time_limit_seconds" 
+                                                           required="enable_timer"
+                                                           readonly="not enable_timer"
+                                                           placeholder="00"
+                                                           widget="integer"
+                                                           options="{'min': 0, 'max': 59}"/>
+                                                    <label for="time_limit_seconds" string="Seconds (0-59)"/>
+                                                </div>
+                                            </div>
+                                            <div class="alert alert-info mt-2" role="alert">
+                                                <strong>Examples:</strong>
+                                                <ul>
+                                                    <li>1 day = 24:00:00 (24 hours, 0 minutes, 0 seconds)</li>
+                                                    <li>2 hours = 02:00:00</li>
+                                                    <li>30 minutes = 00:30:00</li>
+                                                    <li>1 hour 30 minutes = 01:30:00</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <field name="time_limit_total_seconds" readonly="1" invisible="1"/>
+                                        <field name="time_limit_days" readonly="1" invisible="1"/>
+                                        <field name="show_warning" widget="boolean_toggle"/>
+                                    </group>
+                                    <group string="Color Thresholds (%)">
+                                        <field name="yellow_threshold" 
+                                               required="enable_timer"
+                                               readonly="not enable_timer"/>
+                                        <field name="orange_threshold" 
+                                               required="enable_timer"
+                                               readonly="not enable_timer"/>
+                                        <field name="red_threshold" 
+                                               required="enable_timer"
+                                               readonly="not enable_timer"/>
+                                    </group>
+                                </group>
+                                
+                                <group string="Custom Colors" invisible="not enable_timer">
+                                    <group>
+                                        <field name="yellow_color" 
+                                               placeholder="#FFC107"
+                                               help="Hex color code for yellow state (e.g., #FFC107 or #FF0). Default: #FFC107 (Yellow). Enter color code in hex format."/>
+                                        <field name="orange_color"
+                                               placeholder="#FF9800"
+                                               help="Hex color code for orange state (e.g., #FF9800 or #F90). Default: #FF9800 (Orange). Enter color code in hex format."/>
+                                        <field name="red_color"
+                                               placeholder="#F44336"
+                                               help="Hex color code for red state (e.g., #F44336 or #F44). Default: #F44336 (Red). Enter color code in hex format."/>
+                                    </group>
+                                    <group>
+                                        <div class="alert alert-info" role="alert">
+                                            <strong>Custom Colors:</strong>
+                                            <p>By default, the system uses Yellow (#FFC107), Orange (#FF9800), and Red (#F44336) as the default colors. These are not permanent - you can customize them by entering hex color codes in the fields above.</p>
+                                            <p><strong>Color Format:</strong></p>
+                                            <ul>
+                                                <li>Full format: #RRGGBB (e.g., #FFC107)</li>
+                                                <li>Short format: #RGB (e.g., #FF0)</li>
+                                            </ul>
+                                            <p>Leave empty to use the default colors (Yellow, Orange, Red). You can change them anytime.</p>
+                                        </div>
+                                    </group>
+                                </group>
+                                
+                                <group string="Waiting for Response Stage Settings" invisible="not is_waiting_response">
+                                    <group>
+                                        <field name="is_waiting_response" invisible="1"/>
+                                        <field name="call_1_time_limit_days" string="Call 1 Limit (Days)" 
+                                               required="is_waiting_response and enable_timer"/>
+                                        <field name="call_2_time_limit_days" string="Call 2 Limit (Days)"
+                                               required="is_waiting_response and enable_timer"/>
+                                    </group>
+                                    <group>
+                                        <field name="call_3_time_limit_days" string="Call 3 Limit (Days)"
+                                               required="is_waiting_response and enable_timer"/>
+                                        <field name="final_time_limit_days" string="Final Limit (Days)"
+                                               required="is_waiting_response and enable_timer"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <page string="Auto Transition" name="auto_transition">
+                                <group>
+                                    <group string="Transition Settings">
+                                        <field name="enable_auto_transition" widget="boolean_toggle"/>
+                                        <field name="target_stage_id" 
+                                               required="enable_auto_transition"
+                                               readonly="not enable_auto_transition"
+                                               invisible="not enable_auto_transition"
+                                               options="{'no_create': True}"/>
+                                    </group>
+                                </group>
+                                
+                                <group string="Transition Conditions - Select Required Fields" invisible="not enable_auto_transition">
+                                    <div class="alert alert-info" role="alert">
+                                        <strong>Instructions:</strong> Select the fields that must be filled in Customer Needs for the opportunity to automatically transition to the target stage. All selected conditions must be met for ALL customer need lines.
+                                    </div>
+                                    
+                                    <group string="Basic Requirements">
+                                        <field name="require_has_needs" widget="boolean_toggle"
+                                               help="Opportunity must have at least one customer need line"/>
+                                    </group>
+                                    
+                                    <group string="Customer Need Identification Fields">
+                                        <field name="require_spare_name" widget="boolean_toggle"
+                                               help="All needs must have Spare Name selected"/>
+                                        <field name="require_epc" widget="boolean_toggle"
+                                               help="All needs must have EPC filled"/>
+                                        <field name="require_reference" widget="boolean_toggle"
+                                               help="All needs must have Reference filled"/>
+                                    </group>
+                                    
+                                    <group string="Vendor &amp; Pricing Fields">
+                                        <field name="require_cost" widget="boolean_toggle"
+                                               help="All needs must have Cost &gt; 0"/>
+                                        <field name="require_price" widget="boolean_toggle"
+                                               help="All needs must have Price &gt; 0"/>
+                                        <field name="require_nature_of_part" widget="boolean_toggle"
+                                               help="All needs must have Nature of Part selected"/>
+                                        <field name="require_vendor" widget="boolean_toggle"
+                                               help="All needs must have Vendor/Company selected"/>
+                                    </group>
+                                    
+                                    <group string="Quantity">
+                                        <field name="require_quantity" widget="boolean_toggle"
+                                               help="All needs must have Quantity &gt; 0"/>
+                                    </group>
+                                </group>
+                                
+                                <group string="Advanced: Custom Condition" invisible="not enable_auto_transition">
+                                    <field name="use_custom_condition" widget="boolean_toggle"
+                                           help="Enable to use a custom domain expression instead of the checkboxes above"/>
+                                    <field name="custom_condition_domain" 
+                                           required="enable_auto_transition and use_custom_condition"
+                                           invisible="not use_custom_condition"
+                                           placeholder="e.g., [('customer_need_line_ids', '!=', False)]"
+                                           help="Python expression that returns a domain list. Use 'lead' to reference the opportunity. Example: [('customer_need_line_ids', '!=', False)] or [('expected_revenue', '>', 1000)]"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Search View -->
+        <record id="view_crm_stage_config_search" model="ir.ui.view">
+            <field name="name">crm.stage.config.search</field>
+            <field name="model">crm.stage.config</field>
+            <field name="arch" type="xml">
+                <search string="Search Stage Configurations">
+                    <field name="name"/>
+                    <field name="stage_id"/>
+                    <filter string="Active" name="filter_active" domain="[('active', '=', True)]"/>
+                    <filter string="Archived" name="filter_inactive" domain="[('active', '=', False)]"/>
+                    <filter string="Timer Enabled" name="filter_timer_enabled" domain="[('enable_timer', '=', True)]"/>
+                    <filter string="Auto Transition Enabled" name="filter_auto_transition" domain="[('enable_auto_transition', '=', True)]"/>
+                    <separator/>
+                    <group expand="0" string="Group By">
+                        <filter string="Stage" name="group_stage" context="{'group_by': 'stage_id'}"/>
+                        <filter string="Active" name="group_active" context="{'group_by': 'active'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_crm_stage_config" model="ir.actions.act_window">
+            <field name="name">Stage Management</field>
+            <field name="res_model">crm.stage.config</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first Stage Configuration
+                </p>
+                <p>
+                    Configure time limits, color thresholds, and automatic transitions for each CRM stage.
+                </p>
+            </field>
+        </record>
+
+        <!-- Menu Items -->
+        <menuitem
+            id="menu_crm_stage_config_root"
+            name="Stage Management"
+            parent="crm.crm_menu_root"
+            action="action_crm_stage_config"
+            groups="custom_contact_type.group_crm_stage_timer_manager"
+            sequence="100"/>
+    </data>
+</odoo>

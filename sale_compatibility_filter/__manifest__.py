@@ -1,0 +1,25 @@
+{
+    'name': 'Sale Order Compatibility Filter',
+    'version': '18.0.1.0',
+    'category': 'Sales',
+    'summary': 'Automatically filters products on sale order lines based on car compatibility.',
+    'author': 'Badreddine',
+    'depends': [
+        'sale',
+        'product',
+        'sale_management',
+        'product_compatibility',
+        'custom_contact_type',  
+        'sale_order_product_reference',
+    ],
+    'data': [
+        'views/sale_order_views.xml',
+        'views/sale_report_filters.xml',
+        'views/sale_trn_views.xml',
+        'views/account_move_trn.xml',
+    ],
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+    'license': 'LGPL-3',
+}

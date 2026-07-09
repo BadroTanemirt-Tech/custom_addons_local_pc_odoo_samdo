@@ -1,0 +1,61 @@
+<odoo>
+    <record id="view_tecdoc_search_wizard_form" model="ir.ui.view">
+        <field name="name">tecdoc.search.wizard.form</field>
+        <field name="model">tecdoc.search.wizard</field>
+        <field name="arch" type="xml">
+            <form string="TecDoc Search">
+                <sheet>
+                    <group>
+                        <field name="search_type" widget="radio" options="{'horizontal': true}"/>
+                    </group>
+                    
+                    <group invisible="search_type != 'vehicle'" string="Vehicle Selection">
+                        <group>
+                            <field name="search_brand" options="{'no_create': True}" required="search_type == 'vehicle'"/>
+                            <field name="search_model" options="{'no_create': True}" required="search_type == 'vehicle'"/>
+                        </group>
+                        <group>
+                            <field name="search_engine"/>
+                        </group>
+                    </group>
+                    
+                    <group invisible="search_type != 'vehicle'" string="Refine Search">
+                         <field name="search_category" placeholder="e.g. Filter, Brake"/>
+                         <field name="search_spare_name" placeholder="e.g. Oil Filter"/>
+                    </group>
+
+                    <group invisible="search_type != 'part_number'" string="Direct Search">
+                        <field name="search_reference" placeholder="e.g. P 85 020" required="search_type == 'part_number'"/>
+                    </group>
+
+                    <footer>
+                        <button name="action_search" string="Search" type="object" class="btn-primary"/>
+                        <button string="Close" class="btn-secondary" special="cancel"/>
+                    </footer>
+                    
+                    <group invisible="not has_searched">
+                        <separator string="Results"/>
+                        <field name="result_ids" nolabel="1">
+                            <list create="0" delete="0" editable="bottom">
+                                <field name="brand_car" string="Car Brand" optional="show"/>
+                                <field name="model_name_ref" string="Car Model" optional="show"/>
+                                <field name="compatibility" string="Compatibility" optional="hide"/>
+                                
+                                <field name="product_category" string="Category"/>
+                                <field name="part_number" string="OEM / Ref"/>
+                                <field name="product_name" string="Spare Name"/>
+                                <field name="brand_name" string="Product Brand"/>
+                                
+                                <field name="image_url" widget="url" text="View Image"/>
+                            </list>
+                        </field>
+                        
+                        <div invisible="not result_ids" class="mt-2">
+                            <button name="action_add_to_opportunity" string="Add Selected to Opportunity" type="object" class="btn-success"/>
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

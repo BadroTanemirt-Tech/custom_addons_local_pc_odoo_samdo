@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="courier_dubai" model="crm.courier.partner">
+            <field name="name">Dubai Courier</field>
+        </record>
+        <record id="courier_smart" model="crm.courier.partner">
+            <field name="name">Smartway Transport</field>
+        </record>
+        <record id="courier_fly" model="crm.courier.partner">
+            <field name="name">Fly Express Courier</field>
+        </record>
+    </data>
+</odoo>

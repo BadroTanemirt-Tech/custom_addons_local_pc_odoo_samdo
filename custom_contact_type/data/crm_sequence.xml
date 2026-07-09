@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_crm_opportunity" model="ir.sequence">
+            <field name="name">Opportunity Sequence</field>
+            <field name="code">crm.lead.opportunity</field>
+            <field name="prefix"></field> 
+            <field name="padding">7</field> 
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

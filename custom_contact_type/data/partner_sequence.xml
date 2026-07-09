@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="seq_res_partner_customer" model="ir.sequence">
+            <field name="name">Partner Auto Sequence</field>
+            <field name="code">res.partner.auto.sequence</field>
+            <field name="prefix">CUST-</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="implementation">standard</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_custom_version_history_admin,custom.version.history,model_custom_version_history,base.group_system,1,1,1,1
+access_custom_version_history_user,custom.version.history,model_custom_version_history,base.group_user,0,0,0,0
+access_custom_version_release_wizard_admin,custom.version.release.wizard,model_custom_version_release_wizard,base.group_system,1,1,1,1

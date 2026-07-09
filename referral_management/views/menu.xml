@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu item for Referrers -->
+    <menuitem id="menu_contacts_referrers" name="Referrers" parent="contacts.menu_contacts" action="referral_management.action_partner_referrers"/>
+</odoo>

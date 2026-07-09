@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vendor_company_user,vendor.company.user,model_vendor_company,base.group_user,1,0,0,0
+access_vendor_company_manager,vendor.company Manager,model_vendor_company,vendor_managment.group_vendor_list_name_manager,1,1,1,1
+access_vendor_list_names_user,vendor.list.names.user,model_vendor_list_names,base.group_user,1,0,0,0
+access_vendor_list_names_manager,vendor.list.names Manager,model_vendor_list_names,vendor_managment.group_vendor_list_name_manager,1,1,1,1
+access_vendor_part_category_user,vendor.part.category.user,model_vendor_part_category,base.group_user,1,0,0,0
+access_vendor_part_category_manager,vendor.part.category Manager,model_vendor_part_category,vendor_managment.group_vendor_list_name_manager,1,1,1,1
+

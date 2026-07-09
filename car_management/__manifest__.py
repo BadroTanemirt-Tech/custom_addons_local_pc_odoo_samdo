@@ -1,0 +1,20 @@
+{
+    'name': 'Car Management',
+    'version': '18.0.1.0',
+    'category': 'Inventory',
+    'summary': 'Manage car brands, models and engines',
+    'author': 'badreddine',
+    'depends': ['base', 'product'],
+    'data': [
+        'security/ir.model.access.csv',
+        'security/car_management_security.xml',
+        'views/car_brand_views.xml',
+        'views/car_model_views.xml',
+        'views/car_engine_views.xml',
+        'views/menu_views.xml',
+    ],
+    'installable': True,
+    'application': True,
+    'auto_install': False,
+    'license': 'LGPL-3',
+}

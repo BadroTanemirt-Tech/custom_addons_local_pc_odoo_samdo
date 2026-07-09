@@ -1,0 +1,21 @@
+// = Home Menu Background
+// ============================================================================
+// No CSS hacks, variables overrides only
+
+// .o_home_menu_background {
+//     --homeMenu-bg-color: #000511;
+//     --homeMenu-bg-image: url("/ica_web_responsive/static/img/background-dark2.png");
+// }
+
+
+// Custom code : ////////////////////////////////////
+.o_home_menu_background,
+.o_web_client.o_home_menu_background {
+    background-image: var(--homeMenu-bg-image, url("/ica_web_responsive1/static/img/background-light.png"));
+    --homeMenu-bg-color: #000511;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+    background-attachment: scroll; // change from fixed to scroll
+}
+

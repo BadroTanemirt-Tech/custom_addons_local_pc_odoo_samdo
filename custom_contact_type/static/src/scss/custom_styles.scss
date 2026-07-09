@@ -1,0 +1,291 @@
+.o_field_widget[name="customer_need_line_ids"] .o_list_view .o_list_table {
+
+    table-layout: fixed !important;
+
+        th[data-name='sequence'] {
+            width: 35px !important;
+        }
+
+        th[data-name='car_id'] {
+            width: 70px !important;
+        }
+
+        th[data-name='car_brand_name'] {
+            width: 50px !important;
+        }
+
+        th[data-name='car_model_name'] {
+            width: 50px !important;
+        }
+
+        th[data-name='quantity'] {
+            width: 36px !important;
+        }  
+
+        th[data-name='cost'] {
+            width: 100px !important;
+        }  
+
+        th[data-name='price'] {
+            width: 100px !important;
+        }    
+
+        th[data-name='proposed_price'] {
+            width: 100px !important;
+        }         
+        th[data-name='vendor_company_id'] {
+            width: 200px !important;
+        }
+}
+
+/* Proposals and Invoices List Views Centering and Sizing */
+.invoice_management_list, .crm_temporary_invoice_list {
+    .o_list_table {
+
+
+        th, td {
+            text-align: center !important;
+            vertical-align: middle !important;
+            border-left: none !important; /* Remove vertical lines */
+        }
+
+        /* Centering widgets by default */
+        .o_field_widget {
+            justify-content: center !important;
+        }
+
+        /* Left alignment for columns before and including Customer Type */
+        th[data-name='id'], td[data-name='id'], td[name='id'],
+        th[data-name='quotation_date'], td[data-name='quotation_date'], td[name='quotation_date'],
+        th[data-name='invoice_date'], td[data-name='invoice_date'], td[name='invoice_date'],
+        th[data-name='name'], td[data-name='name'], td[name='name'],
+        th[data-name='customer_name'], td[data-name='customer_name'], td[name='customer_name'],
+        th[data-name='customer_address'], td[data-name='customer_address'], td[name='customer_address'],
+        th[data-name='address'], td[data-name='address'], td[name='address'],
+        th[data-name='partner_custom_type'], td[data-name='partner_custom_type'], td[name='partner_custom_type'] {
+            text-align: left !important;
+            
+            .o_field_widget {
+                justify-content: flex-start !important;
+                text-align: left !important;
+            }
+        }
+
+        /* Specifically centering image widgets */
+        .o_field_image {
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+
+            img {
+                margin: 0 auto !important;
+            }
+        }
+        
+        .o_list_number_th {
+            text-align: left !important;
+        }
+        
+        .o_list_actions_header {
+            border-left: none !important;
+        }
+
+        /* Predefined widths using rem for better responsiveness */
+        th[data-name='id'] { width: 3rem !important; }
+        th[data-name='quotation_date'], th[data-name='invoice_date'] { width: 7rem !important; }
+        th[data-name='name'] { width: 10rem !important; }
+        th[data-name='customer_name'] { width: 14rem !important; }
+        th[data-name='customer_address'], th[data-name='address'] { width: 13rem !important; }
+        th[data-name='partner_custom_type'] { width: 8rem !important; }
+        th[data-name='car_brand_name'] { width: 7rem !important; }
+        th[data-name='car_model_name'] { width: 8rem !important; }
+        th[data-name='car_year'] { width: 4rem !important; }
+        th[data-name='total_cost'], th[data-name='cost'] { width: 6rem !important; }
+        th[data-name='total_price'], th[data-name='grand_total'] { width: 6rem !important; }
+        th[data-name='payment_type'] { width: 8rem !important; }
+        th[data-name='contact_source_id'] { width: 7rem !important; }
+        th[data-name='salesperson_display_user_id'], th[data-name='salesperson_id'] { width: 12rem !important; }
+        th[data-name='status'] { width: 7rem !important; }
+    }
+}
+
+/* Kanban Card Color States Based on Time in Stage */
+
+.o_kanban_view .o_kanban_record {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    
+    &.oe_kanban_card_yellow {
+        background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%) !important;
+        border-left: 6px solid #ffc107 !important;
+        box-shadow: 0 2px 8px rgba(255, 193, 7, 1) !important;
+    }
+    
+    &.oe_kanban_card_orange {
+        background: linear-gradient(135deg, #fff0e0 0%, #ffe0b2 100%) !important;
+        border-left: 6px solid #ff6f00 !important;
+        box-shadow: 0 2px 8px rgba(255, 111, 0, 1) !important;
+    }
+    
+    &.oe_kanban_card_red {
+        background: linear-gradient(135deg, #ffebe9 0%, #ffcdd2 100%) !important;
+        border-left: 6px solid #f44336 !important;
+        box-shadow: 0 2px 8px rgba(244, 67, 54, 0.25) !important;
+    }
+    
+    &.oe_kanban_card_danger {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c2c7 100%) !important;
+        border-left: 6px solid #dc3545 !important;
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.35) !important;
+        animation: danger-pulse 2s ease-in-out infinite !important;
+    }
+}
+
+@keyframes danger-pulse {
+    0%, 100% { box-shadow: 0 4px 12px rgba(220, 53, 69, 0.35); }
+    50% { box-shadow: 0 4px 16px rgba(220, 53, 69, 0.55); }
+}
+
+.o_stage_timer_simple {
+    font-size: 0.78rem;
+    color: #495057;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.15rem 0.25rem;
+    margin-bottom: 0.35rem;
+    border-left: 3px solid #6c757d;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+
+    .o_stage_timer_simple_label {
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .o_stage_timer_simple_value {
+        font-family: "Courier New", Courier, monospace;
+        font-weight: 700;
+    }
+}
+
+/* Vendor Type Badge Custom Colors */
+[name="vendor_type"] {
+    /* List View Badge Overrides */
+    .badge.text-bg-info, .badge.text-bg-success, .badge.text-bg-warning {
+        color: white !important;
+    }
+    .badge.text-bg-success  { background-color: #3498db !important; border-color: #3498db !important; }
+    .badge.text-bg-info { background-color: #2ecc71 !important; border-color: #2ecc71 !important; }
+    .badge.text-bg-warning { background-color: #f39c12 !important; border-color: #f39c12 !important; }
+
+    /* Form View Selection Badge Overrides */
+    .o_selection_badge_item {
+        &[data-value="dealer"] { background-color: #3498db !important; color: white !important; border-color: #3498db !important; }
+        &[data-value="import"] { background-color: #2ecc71 !important; color: white !important; border-color: #2ecc71 !important; }
+        &[data-value="shops"] { background-color: #f39c12 !important; color: white !important; border-color: #f39c12 !important; }
+
+        &.active {
+            box-shadow: inset 0 0 0 2px white, 0 0 0 2px currentColor !important;
+        }
+    }
+}
+
+.o_phone_form_link {
+    display: none !important;
+}
+
+.o_field_phone_sms {
+    display: none !important;
+}
+
+/* Customer Needs Download Wizard - Simple Columns List (4 columns grid) */
+.o_customer_needs_download_wizard {
+    .o_simple_columns_list {
+        .o_list_table {
+            thead {
+                display: none !important;
+            }
+            
+            tbody {
+                display: grid !important;
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 0.5rem !important;
+                
+                tr {
+                    display: flex !important;
+                    align-items: center !important;
+                    gap: 0.5rem !important;
+                    
+                    td {
+                        &[data-name="sequence"],
+                        &[data-name="description"],
+                        &[data-name="field_name"] {
+                            display: none !important;
+                        }
+                        
+                        &[data-name="is_selected"] {
+                            flex-shrink: 0 !important;
+                            
+                            label {
+                                display: none !important;
+                            }
+                        }
+                        
+                        &[data-name="label"] {
+                            flex: 1 !important;
+                            
+                            label {
+                                margin: 0 !important;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
+
+/* Centering elements in Customer Cars list */
+.customer_car_list .o_list_table {
+    th, td {
+        text-align: center !important;
+        vertical-align: middle !important;
+        border-left: 1px solid #dee2e6 !important;
+    }
+
+    /* Remove border from the first column */
+    th:first-child, td:first-child {
+        border-left: none !important;
+    }
+
+    /* Centering widgets like Many2one, Char, etc. */
+    .o_field_widget {
+        justify-content: center !important;
+        width: 100%;
+    }
+
+    /* Specifically centering image widgets */
+    .o_field_image {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+
+        img {
+            margin: 0 auto !important;
+        }
+    }
+    .o_list_number_th {
+    text-align: center !important;
+}
+    .o_list_record_remove{
+        border-left: none !important;
+    }
+    .o_list_actions_header {
+        border-left: none !important;
+    }
+}

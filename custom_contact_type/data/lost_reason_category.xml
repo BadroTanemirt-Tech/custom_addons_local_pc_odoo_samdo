@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="lost_reason_category_pricing" model="crm.lost.reason.category">
+            <field name="name">Pricing Issues</field>
+            <field name="description">Lost due to pricing concerns or competitive pricing</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="lost_reason_category_competitor" model="crm.lost.reason.category">
+            <field name="name">Competitor</field>
+            <field name="description">Lost to a competitor</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="lost_reason_category_quality" model="crm.lost.reason.category">
+            <field name="name">Quality &amp; Service</field>
+            <field name="description">Lost due to quality or service concerns</field>
+            <field name="sequence">30</field>
+        </record>
+
+        <record id="lost_reason_category_timing" model="crm.lost.reason.category">
+            <field name="name">Timing</field>
+            <field name="description">Lost due to timing issues or budget constraints</field>
+            <field name="sequence">40</field>
+        </record>
+
+        <record id="lost_reason_category_other" model="crm.lost.reason.category">
+            <field name="name">Other</field>
+            <field name="description">Other reasons</field>
+            <field name="sequence">50</field>
+        </record>
+    </data>
+</odoo>

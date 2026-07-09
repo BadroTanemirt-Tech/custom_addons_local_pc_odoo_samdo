@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_inherit_master_name" model="ir.ui.view">
+        <field name="name">product.template.form.view.inherit.master.name</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="before">
+                <field name="master_name_v2_id" 
+                       options="{'no_create': True, 'no_open': True}"
+                       context="{'search_default_quick_search': 1}"/>
+                <!-- <field name="master_name_id" 
+                       options="{'no_create': True, 'no_open': True}"
+                       context="{'search_default_quick_search': 1}"/> -->
+            </xpath>
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+                <attribute name="placeholder">Select an approved name or approved name V2 first</attribute>
+            </xpath>
+        </field>
+    </record>
+    
+    <!-- Approved Names V2 Views -->
+    <record id="view_spare_part_master_name_v2_list" model="ir.ui.view">
+        <field name="name">spare.part.master.name.v2.list</field>
+        <field name="model">spare.part.master.name.v2</field>
+        <field name="arch" type="xml">
+            <list string="Approved Spare Part Names V2">
+                <field name="name"/>
+                <field name="create_date" readonly="1"/>
+                <field name="write_date" readonly="1"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="view_spare_part_master_name_v2_form" model="ir.ui.view">
+        <field name="name">spare.part.master.name.v2.form</field>
+        <field name="model">spare.part.master.name.v2</field>
+        <field name="arch" type="xml">
+            <form string="Approved Spare Part Name V2">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <record id="action_spare_part_master_name_v2" model="ir.actions.act_window">
+        <field name="name">Approved Spare Part Names V2</field>
+        <field name="res_model">spare.part.master.name.v2</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_spare_part_master_name_v2_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new master name V2
+            </p>
+            <p>
+                This is the list of all official spare part names V2.
+                These names will be available for selection when creating a new product.
+            </p>
+        </field>
+    </record>
+    
+    <record id="view_spare_part_master_name_list" model="ir.ui.view">
+        <field name="name">spare.part.master.name.list</field>
+        <field name="model">spare.part.master.name</field>
+        <field name="arch" type="xml">
+            <list string="Approved Spare Part Names">
+                <field name="name"/>
+                <field name="create_date" readonly="1"/>
+                <field name="write_date" readonly="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_spare_part_master_name_form" model="ir.ui.view">
+        <field name="name">spare.part.master.name.form</field>
+        <field name="model">spare.part.master.name</field>
+        <field name="arch" type="xml">
+            <form string="Approved Spare Part Name">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_spare_part_master_name" model="ir.actions.act_window">
+        <field name="name">Approved Spare Part Names</field>
+        <field name="res_model">spare.part.master.name</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_spare_part_master_name_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new master name
+            </p>
+            <p>
+                This is the list of all official spare part names.
+                These names will be available for selection when creating a new product.
+            </p>
+        </field>
+    </record>
+    <menuitem
+        id="menu_spare_part_master_name_root"
+        name="Spare Parts Master"
+        parent="stock.menu_stock_inventory_control"
+        sequence="99"/>
+    <menuitem
+        id="menu_spare_part_master_name_action"
+        name="Approved Names"
+        parent="menu_spare_part_master_name_root"
+        action="action_spare_part_master_name"/>
+    
+    <menuitem
+        id="menu_spare_part_master_name_v2_action"
+        name="Approved Names V2"
+        parent="menu_spare_part_master_name_root"
+        action="action_spare_part_master_name_v2"/>
+</odoo>

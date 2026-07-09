@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add fields to res.partner form -->
+    <record id="view_partner_form_referral" model="ir.ui.view">
+        <field name="name">res.partner.form.referral</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='custom_street']" position="after">
+                <field name="referrer_id"/>
+                <field name="number_referral" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='number_referral']" position="after">
+                <field name='title'/>
+            </xpath>               
+        </field>
+    </record>
+
+    <!-- List view for referrers -->
+    <record id="view_partner_tree_referrers" model="ir.ui.view">
+        <field name="name">res.partner.list.referrers</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="number_referral"/>
+                <field name="number_opportunity"/>
+                <field name="total_revenue"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view for referrer details -->
+    <record id="view_partner_form_referrer" model="ir.ui.view">
+        <field name="name">res.partner.form.referrer</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="name"/>
+                    <field name="number_referral"/>
+                    <group>
+                        <field name="referrer_id"/>
+                    </group>
+                    <notebook>
+                        <page string="Referred Contacts">
+                            <field name="referred_partners_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="email"/>
+                                    <field name="phone"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Opportunities">
+                            <field name="referred_opportunities_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="expected_revenue"/>
+                                    <field name="stage_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for referrers -->
+    <record id="action_partner_referrers" model="ir.actions.act_window">
+        <field name="name">Referrers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_partner_tree_referrers"/>
+        <field name="domain">[('number_referral', '>', 0)]</field>
+    </record>
+</odoo>

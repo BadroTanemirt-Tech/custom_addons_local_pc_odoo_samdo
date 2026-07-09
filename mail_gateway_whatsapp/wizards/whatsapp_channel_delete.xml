@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_whatsapp_channel_delete_wizard" model="ir.ui.view">
+        <field name="name">whatsapp.channel.delete.wizard.form</field>
+        <field name="model">whatsapp.channel.delete</field>
+        <field name="arch" type="xml">
+            <form string="Delete WhatsApp Channel">
+                <group>
+                    <group>
+                        <field name="channel_id" readonly="1"/>
+                        <field name="channel_name" readonly="1"/>
+                        <field name="partner_id" readonly="1" invisible="not partner_id"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="delete_partner" widget="boolean_toggle"/>
+                    <label for="delete_partner" string="Also delete the contact (res.partner)"/>
+                </group>
+                <footer>
+                    <button string="Delete" name="action_delete" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_whatsapp_channel_delete" model="ir.actions.act_window">
+        <field name="name">Delete WhatsApp Channel</field>
+        <field name="res_model">whatsapp.channel.delete</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="mail.model_discuss_channel"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>
+

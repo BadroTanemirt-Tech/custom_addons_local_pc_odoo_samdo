@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_invoice_management_list" model="ir.ui.view">
+        <field name="name">invoice.management.list</field>
+        <field name="model">invoice.management</field>
+        <field name="arch" type="xml">
+            <list string="Proposals" class="invoice_management_list">
+                <field name="id" string="N°" optional="show"/>
+                <field name="quotation_date" string="Date" optional="show"/>
+                <field name="name" string="Proposal number" optional="show"/>
+                <field name="customer_name" string="Customer name" optional="show"/>
+                <field name="customer_address" string="Address" optional="show"/>
+                <field name="partner_custom_type" string="Customer Type" optional="show"/>
+                <field name="car_brand_name" string="Brand" optional="show" class="text-center"/>
+                <field name="car_model_name" string="Model" optional="show" class="text-center"/>
+                <field name="car_year" string="Year" optional="show" class="text-center"/>
+                <field name="total_cost_aed" string="Cost" sum="Total Cost" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="other_charges_aed" string="Other Charges" sum="Other Charges" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="vat_cost_aed" string="VAT" sum="VAT" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="cost_after_vat_aed" string="Cost After Vat" sum="Cost After Vat" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="sub_total_aed" string="Total Price Befor Vat" sum="Total Price Befor Vat" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>                
+                <field name="discount_amount_aed" string="Discount" sum="Discount" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="sub_total_after_discount_aed" string="Total Price After Discount" sum="Total Price After Discount" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="vat_price_aed" string="VAT" sum="VAT" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <!-- <field name="total_price_before_discount" string="Total Price Before Discount With VAT" sum="Total Price Before Discount" widget="monetary" options="{'currency_field': 'currency_id'}" optional="show" class="text-center"/> -->
+                <field name="total_price_aed" string="Total Price" sum="Total Price" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="aed_currency_id" column_invisible="1" optional="show"/>
+                <field name="gross_value_aed" decoration-bf="1" />
+                <!-- <field name="payment_type" string="Payment Type" optional="show" class="text-center"/>-->
+                <field name="contact_source_id" string="Source" optional="show" class="text-center"/>
+                <field name="salesperson_display_user_id" string="Sales person" widget="many2one_avatar_user" context="{'active_test': False}" optional="show" class="text-center"/>
+                <field name="currency_id" column_invisible="1" optional="show"/>
+                <button name="action_preview_proposal" type="object" string="Preview" class="btn-primary" icon="fa-eye"/>
+                <button name="action_download_proposal" type="object" string="Download" class="btn-secondary" icon="fa-download"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_invoice_management_search" model="ir.ui.view">
+        <field name="name">invoice.management.search</field>
+        <field name="model">invoice.management</field>
+        <field name="arch" type="xml">
+            <search string="Search Proposals">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_address"/>
+                <field name="mobile"/>
+                <field name="country_id"/>
+                <field name="partner_custom_type"/>
+                <field name="car_brand_name"/>
+                <field name="car_model_name"/>
+                <field name="car_chassis"/>
+                <field name="car_year"/>
+                <field name="payment_type"/>
+                <field name="contact_source_id"/>
+                <field name="user_id" string="Salesperson" context="{'active_test': False}"/>
+                <field name="quotation_date"/>
+                <field name="expected_delivery_date"/>
+                <separator/>
+                
+                <filter string="No Preview" name="exclude_preview" domain="[('name','not in', ['PREVIEW', 'PREVIEW (Edit)'])]" />
+                <separator/>
+                <filter string="Last Proposal" name="last_proposal" domain="[('is_last', '=', True)]" />                
+                <separator/>
+                <filter string="Today" name="today" domain="[('quotation_date', '>=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="This Week" name="this_week" domain="[('quotation_date', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]" groups="base.group_erp_manager"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    
+                    <filter string="Customer" name="group_customer" context="{'group_by': 'customer_name'}"/>
+                    <filter string="Country" name="group_country" context="{'group_by': 'country_id'}"/>
+                    <filter string="Proposal Date" name="group_date" context="{'group_by': 'quotation_date:month'}"/>
+                    <filter string="Expected Delivery" name="group_expected_date" context="{'group_by': 'expected_delivery_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Form View for Address Details (popup only; high priority number so it is never the default form) -->
+    <record id="view_invoice_management_address_form" model="ir.ui.view">
+        <field name="name">invoice.management.address.form</field>
+        <field name="model">invoice.management</field>
+        <field name="priority" eval="90"/>
+        <field name="arch" type="xml">
+            <form string="Address Details">
+                <group>
+                    <group>
+                        <field name="customer_name" readonly="1"/>
+                        <field name="street" readonly="1"/>
+                        <field name="street2" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="city" readonly="1"/>
+                        <field name="state_id" readonly="1"/>
+                        <field name="zip" readonly="1"/>
+                        <field name="country_id" readonly="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Form View for Car Details (popup only) -->
+    <record id="view_invoice_management_car_form" model="ir.ui.view">
+        <field name="name">invoice.management.car.form</field>
+        <field name="model">invoice.management</field>
+        <field name="priority" eval="90"/>
+        <field name="arch" type="xml">
+            <form string="Car Details">
+                <group>
+                    <group>
+                        <field name="car_brand_name" readonly="1"/>
+                        <field name="car_model_name" readonly="1"/>
+                        <field name="car_chassis" readonly="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Main Form View (aligned with Temporary Invoice layout; proposal-specific fields only) -->
+    <record id="view_invoice_management_form" model="ir.ui.view">
+        <field name="name">invoice.management.form</field>
+        <field name="model">invoice.management</field>
+        <field name="priority" eval="1"/>
+        <field name="arch" type="xml">
+            <form string="Proposal">
+                <header>
+                    <button name="action_archive" type="object" string="Archive" class="btn-secondary" invisible="1" confirm="Are you sure you want to archive this proposal?"/>
+                    <button name="action_unarchive" type="object" string="Unarchive" class="btn-primary" invisible="1" groups="base.group_erp_manager"/>
+                    <field name="is_admin" invisible="1"/>
+
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="attachment_id" invisible="1" required="1" colspan="2"/>
+                    </group>   
+                    <group>
+                        <group>
+                            <field name="name" string="Proposal Number"/>
+                            <field name="lead_id" string="Opportunity" options="{'no_create': True}" readonly="1"/>
+                            <field name="opportunity_currency" readonly="1"/>
+                            <field name="salesperson_display_user_id" string="Salesperson" widget="many2one_avatar_user" readonly="1" context="{'active_test': False}"/>
+                            <field name="create_uid" string="Created By" widget="many2one_avatar_user" readonly="1" context="{'active_test': False}"/>
+                            <field name="quotation_date" string="Proposal Date"/>
+                            <field name="report_title" widget="radio" options="{'horizontal': true}"/>
+                            <field name="expected_delivery_date" string="Expected Delivery"/>
+                        </group>
+                        <group>
+                            <field name="customer_name" string="Customer Name" readonly="not is_admin"/>
+                            <field name="mobile" string="Phone" readonly="1"/>
+                            <field name="customer_address" string="Address" colspan="2" readonly="1"/>
+                            <field name="car_brand_name" string="Car Brand" readonly="1"/>
+                            <field name="car_model_name" string="Car Model" readonly="1"/>
+                            <field name="car_chassis" string="Chassis" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="description"/>
+                                    <field name="part_no" readonly="0"/>
+                                    <field name="nature" readonly="0"/>
+                                    <field name="quantity" readonly="0"/>
+                                    <field name="cost" readonly="0"/>
+                                    <field name="other_charges" readonly="0"/>
+                                    <field name="unit_price" readonly="0"/>
+                                    <field name="amount" readonly="0"/>
+                                </list>
+                            </field>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="display_currency_id" invisible="1"/>
+                            <group class="oe_subtotal_footer">
+                                <group>
+                                    <field name="total_cost" string="Cost" widget="monetary" options="{'currency_field': 'display_currency_id'}" readonly="1"/>
+                                    <field name="other_charges" widget="monetary" options="{'currency_field': 'display_currency_id'}" readonly="1" invisible="other_charges == 0"/>
+                                    <field name="sub_total" string="Sub Total" widget="monetary" options="{'currency_field': 'display_currency_id'}" readonly="1"/>
+                                    <field name="discount_amount" widget="monetary" options="{'currency_field': 'display_currency_id'}" readonly="1"/>
+                                    <field name="sub_total_after_discount" widget="monetary" options="{'currency_field': 'display_currency_id'}" readonly="1"/>
+                                    <field name="vat_amount" widget="monetary" options="{'currency_field': 'display_currency_id'}" readonly="1"/>
+                                    <field name="total_price" widget="monetary" options="{'currency_field': 'display_currency_id'}" readonly="1"/>
+                                    <field name="payment_receipt_amount" string="Payment Receipt" widget="monetary" options="{'currency_field': 'display_currency_id'}" invisible="payment_receipt_amount == 0"/>
+                                    <field name="balance_due" string="Amount Due" widget="monetary" options="{'currency_field': 'display_currency_id'}" invisible="payment_receipt_amount == 0"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Proposals (Invoice Management / Quotations) -->
+    <record id="action_invoice_management" model="ir.actions.act_window">
+        <field name="name">Proposals</field>
+        <field name="res_model">invoice.management</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_invoice_management_list"/>
+        <field name="search_view_id" ref="view_invoice_management_search"/>
+        <!-- Force main Proposal form; otherwise Odoo may pick address/car popup forms as default -->
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_invoice_management_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_invoice_management_form')}),
+        ]"/>
+        <field name="context">{'search_default_today': 1,'search_default_exclude_preview': 1}</field>
+    </record>
+
+    <!-- Menu: Proposals / Invoices (parent) -->
+    <menuitem
+        id="menu_invoice_list_names_root"
+        name="Proposals / Invoices"
+        parent="crm.crm_menu_root"
+        sequence="99"/>
+    <!-- Submenu: Proposals (existing list) -->
+    <menuitem id="menu_invoice_management"
+              name="Proposals"
+              parent="menu_invoice_list_names_root"
+              action="action_invoice_management"
+              sequence="10"/>
+    <!-- Submenu: Invoices (temporary CRM invoices) - added in crm_temporary_invoice_views.xml -->
+</odoo>

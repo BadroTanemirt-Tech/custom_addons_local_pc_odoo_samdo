@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Opportunity link (form + tree) -->
+    <record id="view_order_form_sales_link" model="ir.ui.view">
+        <field name="name">sale.order.form.sales.link</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <label for="opportunity_id" string="Related Opportunity" invisible="not opportunity_id"/>
+                <div class="o_row" invisible="not opportunity_id">
+                    <field name="opportunity_id" options="{'no_create': True, 'no_open': True}"/>
+                    <button name="action_open_related_opportunity" type="object" string="Open" class="btn-link" icon="fa-external-link"/>
+                </div>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_sale_order_open_reporting_proposal_wizard" model="ir.actions.server">
+        <field name="name">Open Reporting Proposal Wizard</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+records.ensure_one()
+if not records.opportunity_id:
+    action = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {
+            'title': 'Missing opportunity',
+            'message': 'Please link this sale order to an opportunity before generating a proposal.',
+            'type': 'danger',
+            'sticky': False,
+        }
+    }
+else:
+    action = {
+        'name': 'Generate Customer Proposal',
+        'type': 'ir.actions.act_window',
+        'res_model': 'crm.proposal.wizard',
+        'view_mode': 'form',
+        'target': 'new',
+        'context': {
+            'active_id': records.opportunity_id.id,
+            'active_model': 'crm.lead',
+            'default_lead_id': records.opportunity_id.id,
+            'default_sale_order_id': records.id,
+            'report_source': 'sale',
+        },
+    }
+action
+]]></field>
+    </record>
+
+    <record id="action_sale_order_open_reporting_invoice_wizard" model="ir.actions.server">
+        <field name="name">Open Reporting Invoice Wizard</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+records.ensure_one()
+if not records.opportunity_id:
+    action = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {
+            'title': 'Missing opportunity',
+            'message': 'Please link this sale order to an opportunity before generating an invoice.',
+            'type': 'danger',
+            'sticky': False,
+        }
+    }
+else:
+    action = {
+        'name': 'Download Invoice',
+        'type': 'ir.actions.act_window',
+        'res_model': 'crm.invoice.download.wizard',
+        'view_mode': 'form',
+        'target': 'new',
+        'context': {
+            'active_id': records.opportunity_id.id,
+            'active_model': 'crm.lead',
+            'default_lead_id': records.opportunity_id.id,
+            'default_sale_order_id': records.id,
+            'report_source': 'sale',
+        },
+    }
+action
+]]></field>
+    </record>
+
+    <record id="view_order_form_sales_reporting_invoice" model="ir.ui.view">
+        <field name="name">sale.order.form.sales.reporting.invoice</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@id='send_by_email_primary']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='send_by_email']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='send_proforma_primary']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='send_proforma']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='create_invoice']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='create_invoice_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_confirm' and @id='action_confirm']" position="after">
+                <button name="%(crm_sale_product_link.action_sale_order_open_reporting_proposal_wizard)d"
+                        type="action"
+                        string="Send Proposal"
+                        class="btn-primary"
+                        invisible="state not in ['draft', 'sent']"/>
+            </xpath>
+            <xpath expr="//button[@name='action_confirm' and not(@id)]" position="after">
+                <button name="%(crm_sale_product_link.action_sale_order_open_reporting_invoice_wizard)d"
+                        type="action"
+                        string="Send Invoice"
+                        class="btn-secondary"
+                        invisible="state != 'sale'"/>
+            </xpath>
+            <xpath expr="//button[@name='action_confirm' and @id='action_confirm']" position="attributes">
+                <attribute name="invisible">state != 'sent'</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_confirm' and not(@id)]" position="attributes">
+                <attribute name="invisible">state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_tree_sales_link" model="ir.ui.view">
+        <field name="name">sale.order.tree.sales.link</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="opportunity_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Customer car + customer contact source -->
+    <record id="view_order_form_inherit_customer_car" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.customer.car</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="selected_customer_car_id" options="{'no_create': True}"/>
+            </field>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="customer_contact_source" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

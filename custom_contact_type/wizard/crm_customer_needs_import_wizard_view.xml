@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_customer_needs_import_wizard_form" model="ir.ui.view">
+        <field name="name">crm.customer.needs.import.wizard.form</field>
+        <field name="model">crm.customer.needs.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Customer Needs">
+                <field name="state" invisible="1"/>
+                <field name="lead_id" invisible="1"/>
+                <field name="partner_id" invisible="1"/>
+                
+                <group invisible="state != 'upload'">
+                    <field name="file" filename="file_name"/>
+                    <button name="action_download_sample_template" string="Download Sample Template" type="object" class="btn-secondary"/>
+                    <field name="file_name" invisible="1"/>
+                    <div class="alert alert-info" role="alert">
+                        Car Brand, Car Model, Chassis Number and Spare Part Name are optional in the template.
+                    </div>
+                </group>
+
+                <div invisible="state != 'review'">
+                    <p class="alert alert-warning" role="alert">
+                        Some data from Excel could not be matched. Please select the correct values in the dropdowns below.
+                    </p>
+                    <field name="line_ids">
+                        <list editable="bottom" create="0">
+                            <field name="sequence"/>
+                            <field name="car_id" options="{'no_create': True}" domain="[('partner_id', '=', parent.partner_id)]"/>
+                            <field name="reference"/>
+                            <field name="spare_name_id" options="{'no_create': True}"/>
+                            <field name="epc"/>
+                            <field name="quantity"/>
+                            <field name="vendor_company_id" options="{'no_create': True}"/>
+                            <field name="cost"/>
+                            <field name="price"/>
+                            <field name="nature_of_the_part"/>
+                        </list>
+                    </field>
+                </div>
+
+                <footer>
+                    <button name="action_process_file" string="Process File" type="object" class="btn-primary" invisible="state != 'upload'"/>
+                    
+                    <button name="action_confirm_import" string="Confirm Import" type="object" class="btn-primary" invisible="state != 'review'"/>
+                    
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

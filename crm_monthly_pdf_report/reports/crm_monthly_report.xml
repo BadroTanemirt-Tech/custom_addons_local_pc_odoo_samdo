@@ -1,0 +1,787 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="monthly_report_template">
+        <t t-call="web.html_container">
+
+            <div class="footer">
+                <style>
+                    .global-footer-bar {
+                        width: 100%;
+                        height: 26px;
+                        background-color: #d62828 !important;
+                        background: linear-gradient(to right, #ffffff 0%, #ffffff 55%, #d62828 100%) !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                        position: relative;
+                    }
+                    .global-page-num {
+                        position: absolute;
+                        right: 14px;
+                        top: 4px;
+                        color: #ffffff !important;
+                        font-size: 14px;
+                        font-weight: 900;
+                        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                    }
+                </style>
+                <div class="global-footer-bar">
+                    <span class="global-page-num">
+                        Page <span class="page"/> / <span class="topage"/>
+                    </span>
+                </div>
+            </div>
+
+            <div class="article">
+                <style>
+                    * { box-sizing: border-box; }
+                    body { margin: 0; padding: 0; }
+
+                    .report-wrapper {
+                        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                        color: #1a1a1a;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+
+                    .slide-page {
+                        page-break-after: always;
+                        page-break-inside: auto;
+                        position: relative !important;
+                        background-color: #ffffff;
+                        width: 100%;
+                        padding: 0;
+                        display: block !important;
+                    }
+                    .slide-page:last-child { page-break-after: avoid; }
+
+                    .top-bar {
+                        height: 8px;
+                        width: 100%;
+                        background-color: #d62828 !important;
+                        background: linear-gradient(to right, #d62828 0%, #d62828 35%, #ffffff 100%) !important;
+                        margin-bottom: 35px !important;
+                        display: block !important;
+                    }
+
+                    .slide-body {
+                        border-top: 35px solid transparent !important;
+                        padding: 0px 40px 24px 40px !important;
+                        display: block !important;
+                    }
+
+                    .slide-title {
+                        font-size: 40px;
+                        font-weight: 800;
+                        color: #0d0d0d;
+                        margin: 0 0 16px !important;
+                        letter-spacing: -0.5px;
+                        page-break-after: avoid; 
+                    }
+
+                    .slide-topline { display: table; width: 100%; table-layout: fixed; margin-bottom: 6px; }
+                    .slide-topline-left { display: table-cell; vertical-align: middle; }
+                    .slide-topline-right { display: table-cell; vertical-align: middle; width: 160px; text-align: right; }
+                    .clearfix:after { content: ""; display: table; clear: both; }
+
+                    .row-table { display: table; width: 100%; table-layout: fixed; margin-bottom: 12px; }
+                    .col-cell { display: table-cell; vertical-align: top; width: 50%; }
+                    .col-cell-left { padding-right: 16px; }
+                    .col-cell-right { padding-left: 16px; }
+
+                    .float-col-3 { float: left; width: 33.333%; padding: 0 8px; }
+                    .float-col-4 { float: left; width: 25%; padding: 0 7px; }
+                    .float-box {
+                        background-color: #fafafa !important;
+                        border: 1px solid #ececec !important;
+                        border-radius: 4px;
+                        padding: 10px 12px 12px;
+                        margin-bottom: 12px;
+                        page-break-inside: avoid; 
+                    }
+
+                    .modern-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 12px;
+                        font-size: 12px;
+                        background-color: #ffffff !important;
+                        page-break-inside: auto; 
+                    }
+                    .modern-table th, .modern-table td {
+                        border-bottom: 1px solid #eeeeee !important;
+                        padding: 8px 10px;
+                        background-color: #ffffff !important;
+                    }
+                    .modern-table tr {
+                        page-break-inside: avoid; 
+                    }
+                    .modern-table thead th {
+                        font-weight: 700;
+                        font-size: 11.5px;
+                        color: #ffffff !important;
+                        border-bottom: none;
+                        background-color: #d62828 !important;
+                    }
+                    .modern-table.blue-head thead th {
+                        background-color: #1f5fa8 !important;
+                    }
+                    .modern-table tbody tr:nth-child(even) td { background-color: #fbfbfb !important; }
+
+                    .kpi-box {
+                        background-color: #ffffff !important;
+                        border: 1px solid #ececec !important;
+                        border-radius: 8px;
+                        padding: 20px 16px;
+                        text-align: center;
+                        page-break-inside: avoid;
+                    }
+                    .kpi-label { margin: 0 0 6px; font-weight: 700; color: #8c8c8c; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+                    .kpi-value { font-size: 36px; font-weight: 800; margin: 0; }
+
+                    .summary-box { background-color: #3a3a3a !important; color: #ffffff !important; padding: 12px 16px; text-align: center; margin: 12px 0; font-weight: 700; font-size: 13px; page-break-inside: avoid; }
+                    .summary-row { display: table; width: 100%; table-layout: fixed; margin: 12px 0; }
+                    .summary-cell { display: table-cell; }
+                    .summary-cell .summary-box { margin: 0; }
+                    .summary-cell:first-child .summary-box { margin-right: 4px; }
+                    .summary-cell:last-child .summary-box { margin-left: 4px; }
+
+                    .center-fill { display: table; width: 100%; height: 637px !important; }
+                    .center-fill-inner { display: table-cell; vertical-align: middle; text-align: center; padding: 0 40px; }
+
+                    .cover-title { font-size: 52px; margin: 0 0 14px; font-weight: 400; color: #0d0d0d; }
+                    .cover-subtitle { font-size: 22px; font-weight: 800; color: #0d0d0d; margin: 0; }
+                    .end-title { font-size: 46px; font-weight: 800; letter-spacing: 1px; color: #0d0d0d; margin: 0 0 10px; }
+                </style>
+
+                <div class="report-wrapper">
+
+                    <div class="slide-page">
+                        <div class="top-bar"></div>
+                        <div class="center-fill">
+                            <div class="center-fill-inner">
+                                <p class="cover-title">
+                                    <t t-if="report['is_manager']">Company CRM Overview</t>
+                                    <t t-else="">My Performance: <t t-esc="report['current_user_name']"/></t>
+                                </p>
+                                <p class="cover-subtitle"><t t-esc="report['report_month']"/></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <t t-if="report['show_key_metrics']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Key Metrics</h1>
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left">
+                                        <div class="kpi-box">
+                                            <p class="kpi-label">Total Contacts</p>
+                                            <p class="kpi-value" style="color:#d62828;"><t t-esc="report['contact_overall']['total_contacts']"/></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-cell col-cell-right">
+                                        <div class="kpi-box">
+                                            <p class="kpi-label">Total Opportunities</p>
+                                            <p class="kpi-value" style="color:#1f5fa8;"><t t-esc="report['overall_opportunity']['total_opportunities']"/></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left">
+                                        <div class="kpi-box">
+                                            <p class="kpi-label">Waiting Responses</p>
+                                            <p class="kpi-value" style="color:#2f9e6e;"><t t-esc="report['waiting_for_response']['total_waiting']"/></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-cell col-cell-right">
+                                        <div class="kpi-box">
+                                            <p class="kpi-label">Sales Conversion</p>
+                                            <p class="kpi-value" style="color:#e07b1a;"><t t-esc="report['sales_data']['conversion_inquiry_to_order']"/>%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <t t-if="report['show_contacts']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Contact Overall</h1>
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left">
+                                        <table class="modern-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: left;">Contact Type</th>
+                                                    <th style="text-align: center;">Count</th>
+                                                    <th style="text-align: center;">Percent</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['contact_overall']['contact_types'][:6]" t-as="ctype">
+                                                    <tr>
+                                                        <td><t t-esc="ctype['type']"/></td>
+                                                        <td style="text-align: center;"><t t-esc="ctype['count']"/></td>
+                                                        <td style="text-align: center;"><t t-esc="ctype['percentage']"/>%</td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                        <div class="summary-box">Total Contact: <t t-esc="report['contact_overall']['total_contacts']"/></div>
+                                    </div>
+                                    <div class="col-cell col-cell-right">
+                                        <div t-if="report['contact_overall'].get('pie_chart')">
+                                            <img t-att-src="'data:image/png;base64,' + report['contact_overall']['pie_chart']" style="max-width: 100%; height: auto;"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+<t t-if="report['show_brands']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Overall Brand Inquiries</h1>
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left">
+                                        <table class="modern-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: left;">Brand</th>
+                                                    <th style="text-align: center;">Count</th>
+                                                    <th style="text-align: center;">Percentage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['brand_inquiries']['brands'][:7]" t-as="brand">
+                                                    <tr>
+                                                        <td><strong><t t-esc="brand['name']"/></strong></td>
+                                                        <td style="text-align: center;"><t t-esc="brand['count']"/></td>
+                                                        <td style="text-align: center;">
+                                                            <t t-esc="round(brand['count'] / report['brand_inquiries']['total_opportunities'] * 100, 1)"/>%
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-cell col-cell-right">
+                                        <div t-if="report['brand_inquiries'].get('pie_chart')">
+                                            <img t-att-src="'data:image/png;base64,' + report['brand_inquiries']['pie_chart']" style="max-width: 100%; height: auto;"/>
+                                        </div>
+                                        <div class="summary-box" style="margin-top: 14px;">Total Opportunity: <t t-esc="report['brand_inquiries']['total_opportunities']"/></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row-table" style="margin-top: 14px;">
+                                    <div class="col-cell col-cell-left">
+                                        <h3 style="margin-top: 0; color: #0d0d0d; font-size: 13px; font-weight: 700; margin-bottom: 8px;">Models by Brand</h3>
+                                        <div class="clearfix">
+                                            <t t-foreach="report['brand_inquiries']['brands'][:4]" t-as="brand">
+                                                <div class="float-col-4" style="width: 50%;">
+                                                    <div class="float-box" style="padding: 8px 10px;">
+                                                        <strong><t t-esc="brand['name']"/></strong> &#8212; <t t-esc="brand['count']"/>
+                                                        <ul style="margin: 4px 0 0 14px; padding: 0; font-size: 10.5px; color: #555;">
+                                                            <t t-foreach="brand['models'][:3]" t-as="model">
+                                                                <li><t t-esc="model['name']"/> (<t t-esc="model['count']"/>)</li>
+                                                            </t>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </div>
+                                    <div class="col-cell col-cell-right" style="vertical-align: middle;">
+                                        <div t-if="report['brand_inquiries'].get('models_pie_chart')">
+                                            <img t-att-src="'data:image/png;base64,' + report['brand_inquiries']['models_pie_chart']" style="max-width: 100%; height: auto;"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </t>
+
+<t t-if="report['show_opportunity_overview']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Overall Opportunity</h1>
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left" style="width: 55%;">
+                                        <h3 style="color: #0d0d0d; margin-bottom: 8px; font-size: 13px; font-weight: 700;">Country Source</h3>
+                                        <table class="modern-table blue-head">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: left;">Country</th>
+                                                    <th style="text-align: center;">Count</th>
+                                                    <th style="text-align: center;">Percentage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['overall_opportunity']['countries'][:8]" t-as="country">
+                                                    <tr>
+                                                        <td><t t-esc="country['name']"/></td>
+                                                        <td style="text-align: center;"><t t-esc="country['count']"/></td>
+                                                        <td style="text-align: center;"><t t-esc="country['percentage']"/>%</td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <h3 style="color: #0d0d0d; margin-top: 16px; margin-bottom: 8px; font-size: 13px; font-weight: 700;">Part Nature</h3>
+                                        <table class="modern-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: left;">Nature</th>
+                                                    <th style="text-align: center;">Count</th>
+                                                    <th style="text-align: center;">Percentage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['overall_opportunity']['part_natures'][:6]" t-as="nature">
+                                                    <tr>
+                                                        <td style="text-transform: capitalize; text-align: left;"><t t-esc="nature['name']"/></td>
+                                                        <td style="text-align: center;"><t t-esc="nature['count']"/></td>
+                                                        <td style="text-align: center;"><t t-esc="nature['percentage']"/>%</td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                        <div class="summary-box" style="margin-top: 14px;">Total Opportunity: <t t-esc="report['overall_opportunity']['total_opportunities']"/></div>
+                                    </div>
+                                    
+                                    <div class="col-cell col-cell-right" style="width: 45%; vertical-align: middle;">
+                                        <div t-if="report['overall_opportunity'].get('countries_pie')" style="margin-bottom: 16px;">
+                                            <img t-att-src="'data:image/png;base64,' + report['overall_opportunity']['countries_pie']" style="max-width: 100%; height: auto;"/>
+                                        </div>
+                                        <div t-if="report['overall_opportunity'].get('natures_pie')">
+                                            <img t-att-src="'data:image/png;base64,' + report['overall_opportunity']['natures_pie']" style="max-width: 100%; height: auto;"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+<t t-if="report['show_pipeline']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Opportunity Stages &amp; Waiting for Response</h1>
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left" style="width: 45%;">
+                                        <table class="modern-table blue-head">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: left;">Stage</th>
+                                                    <th style="text-align: center;">Count</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['opportunity_stages']['stages'][:6]" t-as="stage">
+                                                    <tr>
+                                                        <td><t t-esc="stage['name']"/></td>
+                                                        <td style="text-align: center; font-weight: bold;"><t t-esc="stage['count']"/></td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                        <h3 style="color: #0d0d0d; margin-top: 10px; margin-bottom: 6px; font-size: 13px; font-weight: 700;">Waiting for Responses</h3>
+                                        <table class="modern-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: left;">Salesperson</th>
+                                                    <th style="text-align: center;">Count</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['waiting_for_response']['by_salesperson'][:5]" t-as="sp">
+                                                    <tr>
+                                                        <td><t t-esc="sp['name']"/></td>
+                                                        <td style="text-align: center; color: #e07b1a; font-weight: bold;"><t t-esc="sp['count']"/></td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <div class="col-cell col-cell-right" style="width: 55%; vertical-align: middle;">
+                                        <div t-if="report['opportunity_stages'].get('pie_chart')" style="margin-bottom: 10px; text-align: center;">
+                                            <img t-att-src="'data:image/png;base64,' + report['opportunity_stages']['pie_chart']" style="max-height: 190px; width: auto;"/>
+                                        </div>
+                                        <div t-if="report['opportunity_stages'].get('bar_chart')" style="text-align: center;">
+                                            <img t-att-src="'data:image/png;base64,' + report['opportunity_stages']['bar_chart']" style="max-height: 200px; width: auto;"/>
+                                        </div>
+                                        
+                                        <div class="summary-row" style="margin-top: 12px;">
+                                            <div class="summary-cell">
+                                                <div class="summary-box">Total Opportunity: <t t-esc="report['overall_opportunity']['total_opportunities']"/></div>
+                                            </div>
+                                            <div class="summary-cell">
+                                                <div class="summary-box">Waiting R: <t t-esc="report['waiting_for_response']['total_waiting']"/></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <t t-if="report['show_lost_reasons']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Lost Reasons</h1>
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left">
+                                        <table class="modern-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: left;">Reason</th>
+                                                    <th style="text-align: center;">Count</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['lost_opportunities']['lost_reasons'][:5]" t-as="reason_data">
+                                                    <tr>
+                                                        <td><t t-esc="reason_data['reason']"/></td>
+                                                        <td style="text-align: center; font-weight: bold; color: #d62828;"><t t-esc="reason_data['count']"/></td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                        <div class="summary-box">Total Lost Opportunity: <t t-esc="report['lost_opportunities']['total_lost']"/></div>
+                                    </div>
+                                    <div class="col-cell col-cell-right">
+                                        <div t-if="report['lost_opportunities'].get('pie_chart')">
+                                            <img t-att-src="'data:image/png;base64,' + report['lost_opportunities']['pie_chart']" style="max-width: 100%; height: auto;"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <t t-if="report['show_financials']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Sales Overview</h1>
+                                <h3 style="color: #0d0d0d; margin-bottom: 6px; font-size: 13px; font-weight: 700;">Opportunities Pipeline</h3>
+                                <table class="modern-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: left;">Month</th>
+                                            <th style="text-align: center;">Total Opportunities</th>
+                                            <th style="text-align: center;">Expected Revenue</th>
+                                            <th style="text-align: center;">Expected Costs</th>
+                                            <th style="text-align: center;">Possible Profit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="prev" t-value="report['sales_data']['previous']"/>
+                                        <tr>
+                                            <td>Previous Month</td>
+                                            <td style="text-align: center;"><t t-esc="prev['opportunities']"/></td>
+                                            <td style="text-align: center;"><t t-esc="'{:,.0f}'.format(prev['expected_revenue'])"/> AED</td>
+                                            <td style="text-align: center;"><t t-esc="'{:,.0f}'.format(prev['expected_costs'])"/> AED</td>
+                                            <td style="text-align: center; color: #2f9e6e; font-weight: bold;"><t t-esc="'{:,.0f}'.format(prev['possible_profit'])"/> AED</td>
+                                        </tr>
+                                        <t t-set="curr" t-value="report['sales_data']['current']"/>
+                                        <tr>
+                                            <td style="font-weight: bold;">Current Month</td>
+                                            <td style="text-align: center; font-weight: bold;">
+                                                <t t-esc="curr['opportunities']"/>
+                                            </td>
+                                            <td style="text-align: center; font-weight: bold;">
+                                                <t t-esc="'{:,.0f}'.format(curr['expected_revenue'])"/> AED
+                                            </td>
+                                            <td style="text-align: center; font-weight: bold;">
+                                                <t t-esc="'{:,.0f}'.format(curr['expected_costs'])"/> AED
+                                            </td>
+                                            <td style="text-align: center; font-weight: bold; color: #2f9e6e;">
+                                                <t t-esc="'{:,.0f}'.format(curr['possible_profit'])"/> AED
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <h3 style="color: #0d0d0d; margin-top: 14px; margin-bottom: 6px; font-size: 13px; font-weight: 700;">Actual Won Orders</h3>
+                                <table class="modern-table blue-head">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: left;">Month</th>
+                                            <th style="text-align: center;">Total Won Orders</th>
+                                            <th style="text-align: center;">Total Sales Revenue</th>
+                                            <th style="text-align: center;">Actual Costs</th>
+                                            <th style="text-align: center;">Actual Profit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="prev_sales" t-value="report['sales_data']['previous']"/>
+                                        <tr>
+                                            <td>Previous Month</td>
+                                            <td style="text-align: center;"><t t-esc="prev_sales['orders_count']"/></td>
+                                            <td style="text-align: center;"><t t-esc="'{:,.0f}'.format(prev_sales['total_sales'])"/> AED</td>
+                                            <td style="text-align: center;"><t t-esc="'{:,.0f}'.format(prev_sales['purchase_costs'])"/> AED</td>
+                                            <td style="text-align: center; font-weight: bold; color: #2f9e6e;"><t t-esc="'{:,.0f}'.format(prev_sales['actual_profit'])"/> AED</td>
+                                        </tr>
+                                        <t t-set="curr_sales" t-value="report['sales_data']['current']"/>
+                                        <tr>
+                                            <td style="font-weight: bold;">Current Month</td>
+                                            <td style="text-align: center; font-weight: bold;">
+                                                <t t-esc="curr_sales['orders_count']"/>
+                                            </td>
+                                            <td style="text-align: center; font-weight: bold;">
+                                                <t t-esc="'{:,.0f}'.format(curr_sales['total_sales'])"/> AED
+                                            </td>
+                                            <td style="text-align: center; font-weight: bold;">
+                                                <t t-esc="'{:,.0f}'.format(curr_sales['purchase_costs'])"/> AED
+                                            </td>
+                                            <td style="text-align: center; font-weight: bold; color: #2f9e6e;">
+                                                <t t-esc="'{:,.0f}'.format(curr_sales['actual_profit'])"/> AED
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+
+<t t-if="report['show_brand_performance']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Sales Performance By Brand</h1>
+                                <table class="modern-table" style="font-size: 11px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: center;">No</th>
+                                            <th style="text-align: left;">Brand</th>
+                                            <th style="text-align: center;">Opportunities</th>
+                                            <th style="text-align: center;">Sale Orders</th>
+                                            <th style="text-align: center;">Inquiry to Sales<br/>conversion</th>
+                                            <t t-if="report['show_financials']">
+                                                <th style="text-align: right;">Expected Revenue</th>
+                                                <th style="text-align: right;">Sales</th>
+                                                <th style="text-align: center;">Expected Revenue<br/>to Sales</th>
+                                            </t>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="report['brand_performance']['brands'][:19]" t-as="brand">
+                                            <tr>
+                                                <td style="text-align: center;"><t t-esc="brand['position']"/></td>
+                                                <td><strong><t t-esc="brand['name']"/></strong></td>
+                                                <td style="text-align: center;"><t t-esc="brand['opportunities']"/></td>
+                                                <td style="text-align: center; font-weight: bold; color: #2f9e6e;"><t t-esc="brand['sale_orders']"/></td>
+                                                <td style="text-align: center; font-weight: bold;"><t t-esc="brand['inquiry_to_sales_conversion']"/>%</td>
+                                                <t t-if="report['show_financials']">
+                                                    <td style="text-align: right;"><t t-esc="'{:,.2f}'.format(brand['expected_revenue'])"/></td>
+                                                    <td style="text-align: right; font-weight: bold; color: #1f5fa8;"><t t-esc="'{:,.2f}'.format(brand['sales_amount'])"/></td>
+                                                    <td style="text-align: center; font-weight: bold;"><t t-esc="brand['expected_revenue_to_sales']"/>%</td>
+                                                </t>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                                
+                                <t t-if="report['show_financials']">
+                                    <div t-if="report['brand_performance'].get('bar_chart')" style="margin-top: 25px; text-align: center; page-break-inside: avoid;">
+                                        <img t-att-src="'data:image/png;base64,' + report['brand_performance']['bar_chart']" style="max-height: 280px; width: auto; border: 1px solid #eee; padding: 10px; border-radius: 8px; background-color: #fafafa;"/>
+                                    </div>
+                                </t>
+                                
+                            </div>
+                        </div>
+                    </t>
+
+                   <t t-if="report['show_salesperson']">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Performance By Salesperson</h1>
+                                <table class="modern-table blue-head" style="font-size: 11px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: left;">Salesperson</th>
+                                            <th style="text-align: center;">Opportunities</th>
+                                            <th style="text-align: center;">Sale Orders</th>
+                                            <th style="text-align: center;">Inquiry to Sales<br/>conversion</th>
+                                            <t t-if="report['show_financials']">
+                                                <th style="text-align: right;">Expected Revenue</th>
+                                                <th style="text-align: right;">Sales</th>
+                                                <th style="text-align: right;">Avg Order<br/>Value</th>
+                                                <th style="text-align: center;">Expected Revenue to<br/>Sales Conversion</th>
+                                            </t>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="report['salesperson_performance']['salespersons'][:12]" t-as="person">
+                                            <tr>
+                                                <td><strong><t t-esc="person['name']"/></strong></td>
+                                                <td style="text-align: center;"><t t-esc="person['opportunities']"/></td>
+                                                <td style="text-align: center; font-weight: bold; color: #2f9e6e;"><t t-esc="person['sale_orders']"/></td>
+                                                <td style="text-align: center; font-weight: bold;"><t t-esc="person['inquiry_to_sales_conversion']"/>%</td>
+                                                <t t-if="report['show_financials']">
+                                                    <td style="text-align: right;"><t t-esc="'{:,.2f}'.format(person['expected_revenue'])"/></td>
+                                                    <td style="text-align: right; font-weight: bold; color: #1f5fa8;"><t t-esc="'{:,.2f}'.format(person['sales_amount'])"/></td>
+                                                    <td style="text-align: right;"><t t-esc="'{:,.2f}'.format(person['average_order_value'])"/></td>
+                                                    <td style="text-align: center; font-weight: bold;"><t t-esc="person['expected_revenue_to_sales']"/>%</td>
+                                                </t>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Contacts Created By Salesperson</h1>
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left" style="width: 60%;">
+                                        <table class="modern-table blue-head" style="font-size: 12px;">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: center; width: 10%;">Rank</th>
+                                                    <th style="text-align: left;">Salesperson / Creator</th>
+                                                    <th style="text-align: center; width: 25%;">Contacts Created</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['contact_creation_ranking'][:15]" t-as="creator">
+                                                    <tr>
+                                                        <td style="text-align: center;"><t t-esc="creator['position']"/></td>
+                                                        <td><strong><t t-esc="creator['name']"/></strong></td>
+                                                        <td style="text-align: center; font-weight: bold; color: #d62828;"><t t-esc="creator['count']"/></td>
+                                                    </tr>
+                                                </t>
+                                                <t t-if="not report['contact_creation_ranking']">
+                                                    <tr>
+                                                        <td colspan="3" style="text-align: center; padding: 20px; color: #777;">No contacts created in this period.</td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-cell col-cell-right" style="width: 40%;">
+                                        <div style="background-color: #fafafa; border: 1px solid #ececec; border-left: 4px solid #1f5fa8; padding: 20px; margin-top: 0;">
+                                            <h4 style="color: #0d0d0d; margin: 0 0 10px; font-size: 13px; font-weight: 700; text-transform: uppercase;">Lead Generation Effort</h4>
+                                            <p style="font-size: 12.5px; color: #555; line-height: 1.5; margin: 0;">
+                                                This table ranks team members based on their active effort in adding new contacts and leads into the CRM system during the selected period.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-if="report.get('top_part_numbers')">
+                        <div class="slide-page">
+                            <div class="top-bar"></div>
+                            <div class="slide-body">
+                                <h1 class="slide-title">Top 20 Part Numbers</h1>
+                                <p style="color: #555; margin-top: -10px; margin-bottom: 16px; font-size: 13px;">
+                                    Most frequently requested part numbers across all opportunities in this period.
+                                </p>
+                                
+                                <div class="row-table">
+                                    <div class="col-cell col-cell-left" style="width: 50%;">
+                                        <table class="modern-table blue-head" style="font-size: 11px;">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: center; width: 15%;">Rank</th>
+                                                    <th style="text-align: left;">Part Number</th>
+                                                    <th style="text-align: center; width: 25%;">Frequency</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report['top_part_numbers'][:10]" t-as="part">
+                                                    <tr>
+                                                        <td style="text-align: center;"><t t-esc="part['position']"/></td>
+                                                        <td><strong><t t-esc="part['part_number']"/></strong></td>
+                                                        <td style="text-align: center; font-weight: bold; color: #d62828;"><t t-esc="part['count']"/></td>
+                                                    </tr>
+                                                </t>
+                                                <t t-if="not report['top_part_numbers']">
+                                                    <tr>
+                                                        <td colspan="3" style="text-align: center; padding: 20px; color: #777;">No part numbers recorded in this period.</td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <div class="col-cell col-cell-right" style="width: 50%;">
+                                        <t t-if="len(report['top_part_numbers']) &gt; 10">
+                                            <table class="modern-table blue-head" style="font-size: 11px;">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="text-align: center; width: 15%;">Rank</th>
+                                                        <th style="text-align: left;">Part Number</th>
+                                                        <th style="text-align: center; width: 25%;">Frequency</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="report['top_part_numbers'][10:20]" t-as="part">
+                                                        <tr>
+                                                            <td style="text-align: center;"><t t-esc="part['position']"/></td>
+                                                            <td><strong><t t-esc="part['part_number']"/></strong></td>
+                                                            <td style="text-align: center; font-weight: bold; color: #d62828;"><t t-esc="part['count']"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </t>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </t>
+
+                    <div class="slide-page">
+                        <div class="top-bar"></div>
+                        <div class="center-fill">
+                            <div class="center-fill-inner">
+                                <h1 class="end-title">THANK YOU</h1>
+                                <p style="font-size: 15px; color: #555; margin-top: 8px;">Report Generated: <strong><t t-esc="report['report_date'].strftime('%B %d, %Y')"/></strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <record id="paperformat_crm_landscape" model="report.paperformat">
+        <field name="name">CRM Landscape A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">40</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">35</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_crm_monthly" model="ir.actions.report">
+        <field name="name">CRM Monthly PDF Report</field>
+        <field name="model">crm.lead</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">crm_monthly_pdf_report.monthly_report_template</field>
+        <field name="print_report_name">'CRM_Monthly_Report_%s' % (object.env.cr.dbname or 'report')</field>
+        <field name="paperformat_id" ref="crm_monthly_pdf_report.paperformat_crm_landscape"/>
+    </record>
+</odoo>

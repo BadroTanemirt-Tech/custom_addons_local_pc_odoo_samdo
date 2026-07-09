@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_spare_parts_input_file_form" model="ir.ui.view">
+        <field name="name">spare.parts.input.file.form</field>
+        <field name="model">spare.parts.input.file</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_import_excel" type="object" string="Map &amp; Import Data" 
+                            invisible="state != 'draft'" class="oe_highlight" icon="fa-magic"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_spare_parts_record_from_file)d" type="action" 
+                                class="oe_stat_button" icon="fa-list" invisible="imported_count == 0">
+                            <field name="imported_count" widget="statinfo" string="Records"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Upload Details">
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="file_type" readonly="state != 'draft'"/>
+                            <field name="upload_date" readonly="state != 'draft'"/>
+                            <field name="request_sent_date" invisible="file_type != 'request_response'" readonly="state != 'draft'"/>
+                            <field name="response_received_date" invisible="file_type != 'request_response'" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Vendor Details">
+                            <field name="vendor_id" readonly="state != 'draft'"/>
+                            <field name="vendor_company_id"/>
+                            <field name="vendor_type" widget="badge"/>
+                            <field name="location"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_spare_parts_input_file_tree" model="ir.ui.view">
+        <field name="name">spare.parts.input.file.list</field>
+        <field name="model">spare.parts.input.file</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="vendor_id"/>
+                <field name="file_type"/>
+                <field name="upload_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_spare_parts_input_file" model="ir.actions.act_window">
+        <field name="name">Vendors Input</field>
+        <field name="res_model">spare.parts.input.file</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_spare_parts_input_file"
+              name="Vendors Input"
+              parent="menu_spare_parts_data_root"
+              action="action_spare_parts_input_file"
+              sequence="1"/>
+</odoo>

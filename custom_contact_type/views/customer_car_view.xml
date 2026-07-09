@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_customer_car_form" model="ir.ui.view">
+            <field name="name">customer_car.form</field>
+            <field name="model">customer.car</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form string="Car Information">
+                    <sheet>
+                      <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1" placeholder="Auto-generated (e.g. CAR01)"/>
+                            </h1>
+                      </div>
+                        <group>
+                            <group>
+                                <field name="partner_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="brand_id" string="Brand" placeholder="Select Or Type"/>
+                                <field name="model_id" string="Model" placeholder="Select Or Type"/>
+                                <field name="engine_id" string="Engine" placeholder="Optional - Select Engine"/>
+                                <field name="year"/>
+                            </group>
+                            <group>
+                                <!-- <field name="fuel_type"/> -->
+                                <field name="vin" widget="copy"/>
+                                <!-- <field name="license_plate"/> -->
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Car Photo">
+                                <field name="car_photo" widget="image" class="oe_avatar" options="{'size': [150, 150]}"/>
+                            </group>
+                            <group string="VIN Photo">
+                                <field name="vin_photo" widget="image" class="oe_avatar" options="{'size': [150, 150]}"/>
+                            </group>
+                            <group string="Car Plate">
+                                <field name="license_plate" widget="image" class="oe_avatar" options="{'size': [150, 150]}"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Notes">
+                                <field name="notes" placeholder="Add any additional notes about this car..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+        <record id="view_customer_car_list" model="ir.ui.view">
+            <field name="name">customer.car.list</field>
+            <field name="model">customer.car</field>
+            <field name="type">list</field>
+            <field name="arch" type="xml">
+                <list string="Cars" editable="bottom">
+                    <field name="sequence"/>
+                    <field name="name" string="Label"/>
+                    <field name="partner_id" string="Owner"/>
+                    <field name="brand_id" string="Brand"/>
+                    <field name="model_id" string="Model"/>
+                    <field name="engine_id" string="Engine" optional="show"/>
+                    <field name="year"/>
+                    <!--<field name="fuel_type"/> -->
+                    <field name="vin"/>
+                    <field name="car_photo"/>
+                    <field name="vin_photo"/>
+                    <field name="license_plate" string="Car Plate"/>
+                </list>
+            </field>
+        </record>
+        <record id="view_customer_car_search" model="ir.ui.view">
+            <field name="name">customer.car.search</field>
+            <field name="model">customer.car</field>
+            <field name="arch" type="xml">
+                <search string="Search Cars">
+                    <field name="name"/>
+                    <field name="partner_id"/>
+                    <field name="brand_id"/>
+                    <field name="model_id"/>
+                    <field name="vin"/>
+                    <!--<field name="license_plate"/>-->
+                    <separator/>
+                    <!--<filter string="Petrol" name="petrol" domain="[('fuel_type', '=', 'petrol')]"/>
+                    <filter string="Diesel" name="diesel" domain="[('fuel_type', '=', 'diesel')]"/>
+                    <filter string="Electric" name="electric" domain="[('fuel_type', '=', 'electric')]"/>
+                    <filter string="Hybrid" name="hybrid" domain="[('fuel_type', '=', 'hybrid')]"/>-->
+                    <group expand="0" string="Group By">
+                        <filter string="Customer" name="group_customer" context="{'group_by': 'partner_id'}"/>
+                        <filter string="Brand" name="group_brand" context="{'group_by': 'brand_id'}"/>
+                        <filter string="Fuel Type" name="group_fuel" context="{'group_by': 'fuel_type'}"/>
+                        <filter string="Year" name="group_year" context="{'group_by': 'year'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        <record id="action_customer_car" model="ir.actions.act_window">
+            <field name="name">Cars</field>
+            <field name="res_model">customer.car</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_active': 1}</field>
+            <field name="help" type="html">
+              <p class="o_view_nocontent_smiling_face">
+                    No cars found. Let's create one!
+                </p>
+                <p>
+                    Click the "Create" button to add a new car to the system.
+                    The car will automatically get a unique identifier like "Car 01".
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

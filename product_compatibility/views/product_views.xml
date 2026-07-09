@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Product Template Form View -->
+    <record id="product_template_form_view_inherit_compatibility" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.compatibility</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <!-- إضافة الفئة المخصصة -->
+            <field name="categ_id" position="after">
+                <field name="custom_category_id" options="{'no_create_edit': False}"/>
+            </field>
+            
+            <!-- إضافة صفحة التوافق -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Car Compatibility" name="car_compatibility">
+                    <field name="compatibility_ids">
+                        <list string="Compatibility" editable="bottom">
+                            <field name="brand_id"/>
+                            <field name="model_id" domain="[('brand_id', '=', brand_id)]"/>
+                            <field name="engine_id"/>
+                            <field name="year"/>
+                            <field name="fuel_type"/>
+                        </list>
+                        <form>
+                            <group>
+                                <group>
+                                    <field name="brand_id"/>
+                                    <field name="model_id" domain="[('brand_id', '=', brand_id)]"/>
+                                    <field name="engine_id"/>
+                                </group>
+                                <group>
+                                    <field name="year"/>
+                                    <field name="fuel_type"/>
+                                </group>
+                            </group>
+                        </form>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Product Search View -->
+    <record id="product_template_search_view_inherit_compatibility" model="ir.ui.view">
+        <field name="name">product.template.search.inherit.compatibility</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="custom_category_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='categ_id']" position="after">
+                <filter string="Custom Category" name="custom_category" context="{'group_by':'custom_category_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Custom Category Views -->
+    <record id="product_custom_category_list_view" model="ir.ui.view">
+        <field name="name">product.custom.category.list</field>
+        <field name="model">product.custom.category</field>
+        <field name="arch" type="xml">
+            <list string="Custom Categories">
+                <field name="complete_name"/>
+                <field name="product_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="product_custom_category_form_view" model="ir.ui.view">
+        <field name="name">product.custom.category.form</field>
+        <field name="model">product.custom.category</field>
+        <field name="arch" type="xml">
+            <form string="Custom Category">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="parent_id"/>
+                        <field name="product_count"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_product_custom_category" model="ir.actions.act_window">
+        <field name="name">Custom Categories</field>
+        <field name="res_model">product.custom.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first custom category
+            </p>
+            <p>
+                Custom categories help you organize products better than the standard categories.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem
+        id="menu_product_custom_category"
+        name="Custom Categories"
+        parent="stock.menu_stock_inventory_control"
+        action="action_product_custom_category"
+        sequence="5"/>
+</odoo>

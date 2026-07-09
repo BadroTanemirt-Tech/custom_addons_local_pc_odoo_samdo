@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="whatsapp_discuss_app_template">
+        <t t-call="web.layout">
+            <div id="wrap">
+                <div class="o_container">
+                    <div id="whatsapp_discuss_app_root"></div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

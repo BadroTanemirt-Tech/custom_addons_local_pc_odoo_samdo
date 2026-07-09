@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="crm_lead_lost_view_form_category_inherit" model="ir.ui.view">
+            <field name="name">crm.lead.lost.form.category.inherit</field>
+            <field name="model">crm.lead.lost</field>
+            <field name="inherit_id" ref="crm.crm_lead_lost_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='lost_reason_id']" position="before">
+                    <field name="lost_reason_category_id" options="{'no_create_edit': True}"/>
+                </xpath>
+                <xpath expr="//field[@name='lost_reason_id']" position="attributes">
+                    <attribute name="domain">[('x_category_id', '=', lost_reason_category_id)]</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

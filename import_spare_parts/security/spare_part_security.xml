@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="module_category_spare_parts_master" model="ir.module.category">
+            <field name="name">Spare Parts Master</field>
+            <field name="description">User access levels for Spare Parts Master Data.</field>
+            <field name="sequence">25</field>
+        </record>
+
+        <record id="group_spare_part_master_name_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="module_category_spare_parts_master"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Managers can create, read, write, and delete approved spare part names.</field>
+        </record>
+        <record id="module_category_spare_parts_master_v2" model="ir.module.category">
+            <field name="name">Spare Parts Master V2</field>
+            <field name="description">User access levels for Spare Parts Master Data.</field>
+            <field name="sequence">26</field>
+        </record>
+
+        <record id="group_spare_part_master_name_manager_v2" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="module_category_spare_parts_master_v2"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Managers can create, read, write, and delete approved spare part names.</field>
+        </record>
+    </data>
+</odoo>

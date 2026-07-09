@@ -1,0 +1,909 @@
+/**
+ * WhatsApp Chatter Styles for Contact Form
+ * Chat-like appearance: incoming LEFT, outgoing RIGHT
+ * Composer at BOTTOM
+ */
+
+// WhatsApp mode - when the WhatsApp button is active
+.o-mail-Chatter:has(.o-mail-Chatter-gateway.active),
+.o-mail-Chatter:has(button.o-mail-Chatter-gateway.btn-primary) {
+    
+    // === MAIN LAYOUT: Reorganize to put composer at bottom ===
+    .o-mail-Chatter-top {
+        display: contents !important;
+        
+        // The topbar should stay at the very top
+        .o-mail-Chatter-topbar {
+            order: 0 !important;
+            flex-shrink: 0 !important;
+        }
+        
+        // The composer wrapper (parent of .o-mail-Composer) should go to bottom
+        > div:has(.o-mail-Composer) {
+            order: 10 !important;
+            flex-shrink: 0 !important;
+            background-color: #f0f2f5 !important;
+            border-top: 1px solid #d1d7db !important;
+            padding: 8px 12px !important;
+            width: 100% !important;
+        }
+    }
+    
+    // Content (Thread) should be in the middle and grow
+    .o-mail-Chatter-content {
+        order: 5 !important;
+        flex-grow: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+    
+    // Thread container - WhatsApp-like background
+    .o-mail-Thread {
+        background-color: #e5ddd5 !important;
+        padding: 12px 10px !important;
+        flex: 1 !important;
+        overflow-y: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    
+    // Messages list container
+    .o-mail-Thread > div:first-child {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 3px !important;
+        min-height: 100% !important;
+    }
+    
+    // === MESSAGE STYLING ===
+    .o-mail-Message {
+        max-width: 90% !important;  // Increased from 75% to allow longer messages
+        width: auto !important;
+        min-width: 120px !important;
+        margin: 3px 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        display: flex !important;
+        align-items: flex-start !important;
+        position: relative !important;
+        overflow: visible !important;
+        
+        // Hide ALL scrollbars and seen indicators in messages
+        .o-mail-Message-seenContainer,
+        .o-mail-Message-moreMenu {
+            display: none !important;
+        }
+        
+        // Hide scrollbars on all scrollable elements
+        * {
+            scrollbar-width: none !important;  // Firefox
+            -ms-overflow-style: none !important;  // IE/Edge
+            &::-webkit-scrollbar {
+                display: none !important;  // Chrome/Safari
+                width: 0 !important;
+                height: 0 !important;
+            }
+        }
+        
+        // The core container - FORCE close together
+        .o-mail-Message-core {
+            display: flex !important;
+            align-items: flex-start !important;
+            width: auto !important;
+            gap: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        
+        // === AVATAR SIDEBAR - EXACT 34px WIDTH ===
+        .o-mail-Message-sidebar {
+            display: flex !important;
+            flex: 0 0 34px !important;
+            width: 34px !important;
+            max-width: 34px !important;
+            min-width: 34px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+            align-items: flex-start !important;
+            justify-content: center !important;
+            
+            .o-mail-Message-avatarContainer {
+                display: flex !important;
+                width: 34px !important;
+                height: 34px !important;
+                max-width: 34px !important;
+                min-width: 34px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                flex: 0 0 34px !important;
+                box-sizing: border-box !important;
+                
+                .o-mail-Message-avatar {
+                    width: 34px !important;
+                    height: 34px !important;
+                    max-width: 34px !important;
+                    min-width: 34px !important;
+                    min-height: 34px !important;
+                    border-radius: 50% !important;
+                    flex: 0 0 34px !important;
+                    box-sizing: border-box !important;
+                }
+            }
+        }
+        
+        // The content wrapper - REMOVE w-100 effect, close to avatar
+        .w-100.o-min-width-0,
+        > .o-mail-Message-core > .w-100 {
+            flex: 0 0 auto !important;  // Don't shrink
+            flex-shrink: 0 !important;
+            min-width: 80px !important;  // Ensure minimum width to prevent letter-by-letter
+            width: auto !important;
+            max-width: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            margin-left: 0 !important;
+            padding-left: 0 !important;
+        }
+        
+        // === HEADER - Bigger font ===
+        .o-mail-Message-header {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 5px !important;
+            margin-bottom: 2px !important;
+            padding: 0 !important;
+            
+            .o-mail-Message-date {
+                font-size: 11px !important;
+                color: #667781 !important;
+                white-space: nowrap !important;
+            }
+            
+            .o-mail-Message-author {
+                font-weight: 600 !important;
+                font-size: 12.5px !important;
+                
+                strong {
+                    font-weight: 600 !important;
+                }
+            }
+            
+            .fa-whatsapp {
+                font-size: 11px !important;
+                color: #25D366 !important;
+            }
+            
+            // Hide email notification icon container completely (including wrapper div with mx-1)
+            > div:has(.o-mail-Message-notification),
+            .o-mail-Message-notification {
+                display: none !important;
+            }
+        }
+        
+        // Content area - NO background here, only on text bubble
+        .o-mail-Message-content {
+            border-radius: 7px !important;
+            overflow: visible !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        
+        // Text content container
+        .o-mail-Message-textContent {
+            position: relative !important;
+            display: inline-block !important;
+        }
+        
+        // The bubble wrapper - TRANSPARENT
+        .o-mail-Message-textContent > .position-relative {
+            padding: 0 !important;
+            display: inline-block !important;
+            background-color: transparent !important;
+        }
+        
+        // Message body - proper styling
+        .o-mail-Message-body {
+            background-color: #d9fdd3 !important;
+            border-radius: 7px 0 7px 7px !important;
+            padding: 6px 7px 8px 9px !important;
+            display: inline-block !important;
+            width: auto !important;
+            max-width: 100% !important;
+            word-wrap: break-word !important;
+            font-size: 14px !important;
+            line-height: 1.4 !important;
+            word-break: normal !important;
+            white-space: normal !important;
+            overflow-wrap: break-word !important;
+            overflow: hidden !important;
+            
+            p {
+                margin: 0 !important;
+                white-space: normal !important;
+            }
+        }
+        
+        // Attachment list - WhatsApp-style image sizing
+        .o-mail-AttachmentList {
+            margin-top: 4px !important;
+            background: transparent !important;
+            max-width: 280px !important;
+            
+            .o-mail-AttachmentImage {
+                border-radius: 8px !important;
+                overflow: hidden !important;
+                max-width: 250px !important;
+                max-height: 300px !important;
+                
+                img {
+                    max-width: 100% !important;
+                    max-height: 300px !important;
+                    width: auto !important;
+                    height: auto !important;
+                    object-fit: contain !important;
+                    border-radius: 8px !important;
+                }
+            }
+            
+            .o-mail-AttachmentCard {
+                border-radius: 8px !important;
+                max-width: 250px !important;
+            }
+        }
+        
+        // Remove background from content container
+        .o-mail-Message-contentContainer {
+            background: transparent !important;
+            flex-direction: row-reverse !important;
+        }
+        
+        // === MESSAGE ACTIONS - Hide completely for incoming messages ===
+        // Hide actions for incoming messages (not self-authored)
+        &:not(.o-selfAuthored) .o-mail-Message-actions {
+            display: none !important;
+        }
+        
+        // For outgoing messages, keep actions but make them less visible
+        &.o-selfAuthored .o-mail-Message-actions {
+            display: flex !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            background-color: transparent !important;
+            border-radius: 4px !important;
+            box-shadow: none !important;
+            padding: 1px 2px !important;
+            z-index: 100 !important;
+            transition: opacity 0.15s, visibility 0.15s !important;
+            flex-shrink: 0 !important;
+            
+            .btn {
+                padding: 2px 3px !important;
+                font-size: 11px !important;
+                line-height: 1 !important;
+                background: transparent !important;
+            }
+            
+            .d-flex {
+                gap: 1px !important;
+            }
+            
+            i {
+                font-size: 12px !important;
+            }
+        }
+        
+        // Show actions on hover for outgoing messages only
+        &.o-selfAuthored:hover .o-mail-Message-actions {
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+    }
+    
+    // === INCOMING MESSAGES (from contact) - LEFT aligned, CLOSE to avatar ===
+    .o-mail-Message:not(.o-selfAuthored) {
+        align-self: flex-start !important;
+        margin-left: 0 !important;
+        margin-right: auto !important;
+        gap: 5px !important;
+        
+        .o-mail-Message-core {
+            flex-direction: row !important;
+            gap: 6px !important;
+            justify-content: flex-start !important;
+            align-items: flex-start !important;
+            
+            // Avatar sidebar - FIRST, exact 34px width
+            > .o-mail-Message-sidebar {
+                order: 1 !important;
+                flex: 0 0 34px !important;
+                width: 34px !important;
+                max-width: 34px !important;
+                min-width: 34px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            
+            // Content wrapper - SECOND, tight to avatar (override w-100)
+            > .w-100,
+            > div.w-100,
+            > div:not(.o-mail-Message-sidebar) {
+                order: 2 !important;
+                flex: 0 0 auto !important;  // Don't shrink
+                width: auto !important;
+                min-width: 100px !important;  // Ensure minimum width to prevent letter-by-letter
+                max-width: calc(100% - 40px) !important;
+                margin-left: 0 !important;
+                padding-left: 0 !important;
+                flex-shrink: 0 !important;
+            }
+        }
+        
+        // Override w-100 class specifically
+        .w-100 {
+            width: auto !important;
+            min-width: 100px !important;  // Ensure minimum width
+            flex: 0 0 auto !important;  // Don't shrink
+            flex-shrink: 0 !important;
+        }
+        
+        // Header - name on left, aligned with message bubble
+        .o-mail-Message-header {
+            flex-direction: row !important;
+            justify-content: flex-start !important;
+            margin: 0 0 2px 0 !important;
+            padding: 0 !important;
+            text-align: left !important;
+            gap: 5px !important;
+            
+            // Hide notification icon container completely in incoming messages
+            > div:has(.o-mail-Message-notification),
+            .o-mail-Message-notification {
+                display: none !important;
+            }
+            
+            .o-mail-Message-author {
+                order: 1 !important;
+                color: #128C7E !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            
+            .fa-whatsapp {
+                order: 2 !important;
+            }
+            
+            .o-mail-Message-date {
+                order: 3 !important;
+            }
+        }
+        
+        // w-100 container - remove all margins
+        .w-100.o-min-width-0 {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        // Content area - no extra margins, align left
+        .o-mail-Message-content {
+            margin: 0 !important;
+            padding: 0 !important;
+            text-align: left !important;
+            max-width: 85% !important;  // Allow longer messages
+        }
+        
+        // Content container - no margins
+        .o-mail-Message-contentContainer {
+            flex-direction: row !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        // Attachments align left
+        .o-mail-AttachmentList {
+            margin-left: 0 !important;
+            justify-content: flex-start !important;
+        }
+        
+        // Text content - align with header
+        .o-mail-Message-textContent {
+            display: inline-block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            
+            // Wrapper - TRANSPARENT
+            > .position-relative {
+                background-color: transparent !important;
+                margin: 0 !important;
+                display: inline-block !important;
+                overflow: hidden !important;
+            }
+        }
+        
+        // Message body - WHITE background for incoming messages
+        .o-mail-Message-body {
+            background-color: #e2fbff !important;
+            border-radius: 0 7px 7px 7px !important;
+            padding: 6px 7px 8px 9px !important;
+            display: inline-block !important;
+            width: auto !important;
+            white-space: normal !important;
+            word-break: normal !important;
+            overflow: hidden !important;
+        }
+        
+        // Bubble - transparent
+        .o-mail-Message-bubble {
+            background-color: transparent !important;
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+        
+        // Hide seen container and actions
+        .o-mail-Message-seenContainer,
+        .o-mail-Message-actions {
+            display: none !important;
+        }
+    }
+    
+    // === OUTGOING MESSAGES (from Odoo user) - RIGHT aligned ===
+    .o-mail-Message.o-selfAuthored {
+        align-self: flex-end !important;
+        margin-right: 0 !important;
+        margin-left: auto !important;
+        
+        .o-mail-Message-core {
+            flex-direction: row-reverse !important;
+            justify-content: flex-start !important;
+            gap: 6px !important;
+        }
+        
+        .o-mail-Message-sidebar {
+            order: 1 !important;
+            flex: 0 0 34px !important;
+            width: 34px !important;
+            max-width: 34px !important;
+            min-width: 34px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        .w-100.o-min-width-0,
+        .w-100 {
+            order: 2 !important;
+            width: auto !important;
+            min-width: 100px !important;  // Ensure minimum width to prevent letter-by-letter
+            flex: 0 0 auto !important;  // Don't shrink below content size
+            flex-shrink: 0 !important;
+        }
+        
+        // Header - align right, hide author name for outgoing messages
+        .o-mail-Message-header {
+            flex-direction: row !important;
+            justify-content: flex-end !important;
+            text-align: right !important;
+            gap: 5px !important;
+            
+            // Hide notification icon container completely in outgoing messages
+            > div:has(.o-mail-Message-notification),
+            .o-mail-Message-notification {
+                display: none !important;
+            }
+            
+            // Date only
+            .o-mail-Message-date {
+                order: 1 !important;
+            }
+            
+            .fa-whatsapp {
+                order: 2 !important;
+            }
+            
+            // Hide author name for outgoing messages (user's own messages)
+            .o-mail-Message-author {
+                display: none !important;
+            }
+        }
+        
+        // Content align right - use block display for proper text flow
+        .o-mail-Message-content {
+            text-align: right !important;
+            display: block !important;  // Block instead of flex to allow text to flow
+        }
+        
+        // Attachments align right
+        .o-mail-AttachmentList {
+            margin-left: auto !important;
+            margin-right: 0 !important;
+            justify-content: flex-end !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-end !important;
+        }
+        
+        // Message content wrapper - transparent, no background
+        .o-mail-Message-content {
+            background-color: transparent !important;
+            width: fit-content !important;
+            min-width: 100px !important;
+            max-width: 85% !important;  // Increased from 65% to allow longer messages
+        }
+        
+        // Text content container
+        .o-mail-Message-textContent {
+            display: inline-block !important;
+            width: auto !important;
+            min-width: 80px !important;
+            max-width: 100% !important;
+        }
+        
+        // Green bubble for outgoing messages - ONLY on the body text
+        .o-mail-Message-body {
+            background-color: #d9fdd3 !important;
+            border-radius: 7px 0 7px 7px !important;
+            padding: 6px 7px 8px 9px !important;
+            display: inline-block !important;  // Inline-block to fit content
+            width: auto !important;
+            min-width: auto !important;
+            max-width: 100% !important;
+            word-wrap: break-word !important;
+            white-space: normal !important;
+            overflow-wrap: break-word !important;
+            overflow: hidden !important;
+        }
+        
+        // Position relative wrapper - TRANSPARENT background
+        .o-mail-Message-textContent > .position-relative,
+        .o-mail-Message-textContent .position-relative,
+        .o-mail-Message-content .position-relative {
+            //background-color: transparent !important;  // Transparent, not green
+            display: inline-block !important;
+            width: auto !important;
+            overflow: hidden !important;
+        }
+        
+        // Bubble - transparent
+        .o-mail-Message-bubble {
+            background-color: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+        
+        // Hide message actions
+        .o-mail-Message-actions {
+            display: none !important;
+        }
+        
+        // Hide seen container
+        .o-mail-Message-seenContainer {
+            display: none !important;
+        }
+    }
+    
+    // === DATE SECTION SEPARATOR ===
+    .o-mail-DateSection {
+        align-self: center !important;
+        max-width: fit-content !important;
+        margin: 10px auto !important;
+        
+        span.px-2 {
+            background-color: #e1d8cd !important;
+            color: #54656f !important;
+            padding: 4px 10px !important;
+            border-radius: 6px !important;
+            font-size: 11px !important;
+            box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13) !important;
+        }
+        
+        hr {
+            display: none !important;
+        }
+    }
+    
+    // === COMPOSER STYLING - WIDE HORIZONTAL LAYOUT ===
+    .o-mail-Composer {
+        padding: 0 !important;
+        background-color: transparent !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 8px !important;
+        
+        // Show the avatar sidebar in composer
+        .o-mail-Composer-sidebarMain {
+            display: flex !important;
+            flex: 0 0 34px !important;
+            width: 34px !important;
+            order: 1 !important;
+            
+            .o-mail-Composer-avatar {
+                width: 34px !important;
+                height: 34px !important;
+                border-radius: 50% !important;
+            }
+        }
+        
+        // Main composer - FORCE HORIZONTAL (override flex-column from extended mode)
+        .o-mail-Composer-coreMain,
+        .o-mail-Composer-coreMain.flex-column {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 8px !important;
+            flex: 1 1 auto !important;
+            order: 2 !important;
+            flex-wrap: nowrap !important;
+        }
+        
+        // Input container - the main input wrapper (SMALLER)
+        .o-mail-Composer-bg {
+            //flex: 1 1 auto !important;
+            min-width: 0 !important;
+            background-color: #ffffff !important;
+            border-radius: 18px !important;
+            border: 1px solid #ccd0d5 !important;
+            min-height: 36px !important;
+            max-height: 80px !important;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            padding: 0 4px 0 0 !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            
+            // The position-relative wrapper inside (contains textarea)
+            > .position-relative {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+                order: 1 !important;
+            }
+            
+            // The actual text input - SMALLER
+            .o-mail-Composer-input {
+                width: 100% !important;
+                background: transparent !important;
+                border: none !important;
+                padding: 8px 12px !important;
+                min-height: 36px !important;
+                max-height: 80px !important;
+                font-size: 14px !important;
+                line-height: 1.3 !important;
+                resize: none !important;
+                outline: none !important;
+                
+                &::placeholder {
+                    color: #8696a0 !important;
+                }
+            }
+            
+            // Hide fake textarea
+            .o-mail-Composer-fake {
+                display: none !important;
+            }
+            
+            // Emoji/quick actions - INSIDE input on RIGHT (COMPACT)
+            .o-mail-Composer-quickActions,
+            .o-mail-Composer-actions {
+                order: 2 !important;
+                display: flex !important;
+                align-items: center !important;
+                margin: 0 !important;
+                padding: 0 4px !important;
+                background: transparent !important;
+                flex-shrink: 0 !important;
+                gap: 2px !important;
+                
+                .o-mail-Composer-mainActions {
+                    margin: 0 !important;
+                    display: flex !important;
+                    gap: 2px !important;
+                    
+                    .btn {
+                        color: #54656f !important;
+                        padding: 4px !important;
+                        width: 28px !important;
+                        height: 28px !important;
+                        min-width: 28px !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        
+                        &:hover {
+                            color: #00a884 !important;
+                            background-color: rgba(0, 168, 132, 0.1) !important;
+                            border-radius: 50% !important;
+                        }
+                        
+                        i {
+                            font-size: 16px !important;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // The bottom row with send button in extended mode - INLINE IT
+        .o-mail-Composer-coreMain > .d-flex.align-items-center {
+            width: auto !important;
+            margin-top: 0 !important;
+            padding: 0 !important;
+            flex-shrink: 0 !important;
+            
+            // Hide the "or press" text
+            .text-muted.small {
+                display: none !important;
+            }
+            
+            // Hide the spacer
+            > .flex-grow-1 {
+                display: none !important;
+            }
+        }
+        
+        // Send button - Green circle (SMALLER)
+        .o-mail-Composer-send {
+            background-color: #00a884 !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 50% !important;
+            width: 36px !important;
+            height: 36px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+            
+            // Replace "Send gateway" text with icon
+            font-size: 0 !important;
+            
+            &::before {
+                content: "\f1d8" !important;
+                font-family: "Font Awesome 5 Free", "FontAwesome" !important;
+                font-weight: 900 !important;
+                font-size: 14px !important;
+            }
+            
+            // For buttons that already have icon
+            i {
+                font-size: 14px !important;
+            }
+            
+            &:hover:not(:disabled) {
+                background-color: #008c72 !important;
+            }
+            
+            &:disabled {
+                background-color: #8696a0 !important;
+            }
+        }
+        
+        // Attachment and full composer buttons (SMALLER)
+        .o-mail-Composer-attachFiles,
+        .o-mail-Composer-fullComposer {
+            color: #54656f !important;
+            flex-shrink: 0 !important;
+            
+            &:hover {
+                color: #00a884 !important;
+            }
+            
+            i {
+                font-size: 16px !important;
+            }
+        }
+        
+        // Hide footer
+        .o-mail-Composer-footer {
+            display: none !important;
+        }
+    }
+    
+    // === SHOW ALL CHAT BUTTON ===
+    .o-mail-Chatter-content > div:last-child:has(button) {
+        background-color: #f0f2f5 !important;
+        flex-shrink: 0 !important;
+        padding: 8px !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        position: relative !important;
+        
+        button {
+            background-color: #00a884 !important;
+            border-color: #00a884 !important;
+            font-size: 13px !important;
+            padding: 6px 16px !important;
+            
+            &:hover {
+                background-color: #008c72 !important;
+                border-color: #008c72 !important;
+            }
+        }
+    }
+    
+    // === JUMP TO PRESENT BUTTON - Position bottom right of thread ===
+    .o-mail-Thread {
+        position: relative !important;
+    }
+    
+    .o-mail-Thread-jumpPresent {
+        position: absolute !important;
+        right: 12px !important;
+        bottom: 12px !important;
+        top: auto !important;
+        left: auto !important;
+        transform: none !important;
+        margin: 0 !important;
+        z-index: 100 !important;
+        background-color: #ffffff !important;
+        border: 1px solid #d1d7db !important;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15) !important;
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        
+        &:hover {
+            background-color: #f0f2f5 !important;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2) !important;
+        }
+        
+        i {
+            font-size: 16px !important;
+            color: #54656f !important;
+        }
+    }
+    
+    // === GATEWAY RECIPIENT SELECTOR ===
+    .o_gateway_composer_selector {
+        background-color: #e8f5e9 !important;
+        border-radius: 8px !important;
+        padding: 6px 12px !important;
+        margin-bottom: 8px !important;
+        
+        .o_gateway_composer_selector_partner {
+            color: #075E54 !important;
+            font-size: 13px !important;
+        }
+        
+        .o_gateway_composer_selector_channel {
+            background-color: #ffffff !important;
+            border: 1px solid #00a884 !important;
+            border-radius: 6px !important;
+            color: #075E54 !important;
+            font-size: 13px !important;
+            padding: 4px 8px !important;
+            
+            &:focus {
+                border-color: #00a884 !important;
+                box-shadow: 0 0 0 2px rgba(0, 168, 132, 0.2) !important;
+            }
+        }
+        
+        .fa-whatsapp {
+            color: #25D366 !important;
+            font-size: 16px !important;
+        }
+    }
+    
+    // Recipient "To:" section styling - HIDDEN (more specific selector)
+    // Target only the "To:" div with text-truncate and small classes, not the topbar
+    .flex-shrink-0.text-truncate.small:has(.o_gateway_composer_selector),
+    div.text-truncate.small:has(.o_gateway_composer_selector) {
+        display: none !important;
+    }
+}

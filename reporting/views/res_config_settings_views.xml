@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.reporting</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']" position="inside">
+                <block title="Reporting Settings" name="reporting_settings_container">
+                    <setting id="reporting_terms" string="Terms &amp; Conditions" help="Manage and set default terms for invoices and proposals">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="invoice_terms_id" class="col-lg-3 o_light_label"/>
+                                <field name="invoice_terms_id" class="oe_inline"/>
+                            </div>
+                            <div class="row">
+                                <label for="proposal_terms_id" class="col-lg-3 o_light_label"/>
+                                <field name="proposal_terms_id" class="oe_inline"/>
+                            </div>
+                        </div>
+                        <div class="mt16">
+                            <button name="%(reporting.action_reporting_terms)d" icon="oi-arrow-right" type="action" string="Manage Terms &amp; Conditions" class="btn-link"/>
+                        </div>
+                    </setting>
+                </block>
+                <block title="Courier Settings" name="courier_settings_container">
+                    <setting id="courier_partners" string="Courier Partners" help="Manage courier partners for invoices">
+                        <div class="mt16">
+                            <button name="%(reporting.action_crm_courier_partner)d" icon="oi-arrow-right" type="action" string="Courier Partners" class="btn-link"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

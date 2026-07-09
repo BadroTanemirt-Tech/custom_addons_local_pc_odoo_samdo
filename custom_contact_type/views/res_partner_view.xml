@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_partner_form_custom_type" model="ir.ui.view">
+            <field name="name">res.partner.form.custom.contact.type</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='image_1920']" position="replace">
+                    <div class="oe_avatar d-flex flex-column align-items-center">
+                        <field name="image_1920" widget="image" class="oe_avatar" options="{&quot;preview_image&quot;: &quot;avatar_128&quot;}"/>
+                        
+                        <div class="w-100" invisible="partner_custom_type not in ['company', 'garage', 'whole_sales', 'wholesales']">
+                            <div class="text-center mt-2" style="border-top: 1px solid #dee2e6; padding-top: 10px;">
+                                <label for="trade_license_copy" string="Trade License" class="fw-bold d-block"/>
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <field name="trade_license_copy" widget="binary" filename="trade_license_name"/>
+                                    <field name="trade_license_name" invisible="1"/>
+                                    <button name="action_view_trade_license" type="object" string="View" class="btn btn-secondary btn-sm ms-2" icon="fa-eye" invisible="not trade_license_copy"/>
+                                </div>
+                            </div>
+                            <div class="text-center mt-2" style="border-top: 1px solid #dee2e6; padding-top: 10px;">
+                                <label for="vat_certificate" string="VAT Certificate" class="fw-bold d-block"/>
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <field name="vat_certificate" widget="binary" filename="vat_certificate_name"/>
+                                    <field name="vat_certificate_name" invisible="1"/>
+                                    <button name="action_view_vat_certificate" type="object" string="View" class="btn btn-secondary btn-sm ms-2" icon="fa-eye" invisible="not vat_certificate"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </xpath>
+                <xpath expr="//field[@name='company_type'][@widget='radio']" position="replace">
+                    <field name="partner_custom_type" widget="radio" options="{'horizontal': true}" nolabel="1"/>
+                </xpath>
+                <xpath expr="//field[@name='partner_custom_type']" position="after">
+                    <group>
+                        <group string="Contact Information">
+                            <label for="mobile" string="Main Mobile"/>
+                            <div class="o_row">
+                                <field name="mobile"
+                                    nolabel="1"
+                                    placeholder="Mobile Number"
+                                    widget="phone"
+                                    options="{'country_field': 'mobile_country_id'}"
+                                    style="width: 70%;"/>
+                                 <field name="mobile_country_id"
+                                    nolabel="1"
+                                    placeholder="Country"
+                                    readonly="1"
+                                    force_save="1"
+                                    options="{'no_open': True, 'no_create': True}"
+                                    style="width: 30%;"/>                                    
+                            </div>
+                            <label for="phone" string="Phone"/>
+                            <div class="o_row">
+                                <field name="phone"
+                                    nolabel="1"
+                                    placeholder="Phone Number"
+                                    widget="phone"
+                                    options="{'country_field': 'phone_country_id'}"
+                                    style="width: 70%;"/>
+                                 <field name="phone_country_id"
+                                    nolabel="1"
+                                    placeholder="Country"
+                                    readonly="1"
+                                    force_save="1"
+                                    options="{'no_open': True, 'no_create': True}"
+                                    style="width: 30%;"/>                                    
+                            </div>
+                            <field name="contact_source" string="Source"/>
+                            <!-- Job Position is completely hidden - shown only in title for company types -->
+                            <field name="function" 
+                                   placeholder="e.g. Sales Director" 
+                                   invisible="1"/>
+                            
+                            <field name="email" 
+                                   widget="email" 
+                                   placeholder="Auto-generated (Client1@Samdo.ae)"
+                                   invisible="partner_custom_type not in ['wholesales', 'company']"/>
+                        </group>
+
+                        <group string="Customer Address">
+                            <field name="custom_country" string="Country" placeholder="Country"/>
+                            <field name="custom_state" string="State" context="{'country_id': custom_country}" placeholder="State"/>
+                            <field name="custom_city" string="City" placeholder="City"/>
+                            <field name="custom_street" string="Street" placeholder="Street"/>
+                        </group>
+
+                    <group string="Customer Cars">
+
+                            <field name="car_count" string="Total Cars"/>
+                           
+                        </group>
+                        
+                        
+                    </group>
+                </xpath>
+             <xpath expr="//field[@name='street2'][not(ancestor::notebook)]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='zip'][not(ancestor::notebook)]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="create_date" string="Creation Date" readonly="1" optional="show"/>
+            </xpath>            
+             <xpath expr="//field[@name='custom_street']" position="after">
+                <field name="trn" string="TRN" placeholder="Enter TRN" invisible="partner_custom_type not in ['company','garage','whole_sales','wholesales','vendor']"/>
+            </xpath>             
+                <xpath expr="//div[hasclass('oe_title')]/h1" position="replace">
+                    <h1 class="d-flex align-items-baseline" invisible="partner_custom_type not in ['person', 'freelancer']">
+                        <span class="fw-bold me-2">Name:</span>
+                        <field name="name" nolabel="1" placeholder="Name..."/>
+                    </h1>
+                    
+                    <div invisible="partner_custom_type not in ['garage', 'whole_sales', 'company', 'wholesales']">
+                        <h1 class="d-flex align-items-baseline">
+                            <span class="fw-bold me-2">Company Name:</span>
+                            <field name="name" nolabel="1" placeholder="Company Name..." class="oe_inline"/>
+                        </h1>
+                        <div class="o_row" style="margin-top: 10px;">
+                            <label for="contact_person_name" string="Contact Personal Name" style="margin-right: 10px;"/>
+                            <field name="contact_person_name" 
+                                   nolabel="1"
+                                   placeholder="Contact Personal Name" 
+                                   class="oe_inline"
+                                   style="width: 200px; margin-right: 30px;"/>
+                            <label for="function" string="Job Position" style="margin-right: 10px;"/>
+                            <field name="function" 
+                                   nolabel="1"
+                                   placeholder="Job Position" 
+                                   class="oe_inline"
+                                   style="width: 200px;"/>
+                        </div>
+                    </div>
+                </xpath>
+                
+                <!-- Hide "Partner Our Company" for person and freelancer -->
+                <xpath expr="//field[@name='parent_id'][@widget='res_partner_many2one']" position="before">
+                    <label for="parent_id" 
+                           string="Partner Our Company:" 
+                           class="fw-bold me-2" 
+                           invisible="is_company or partner_custom_type in ['person', 'freelancer']"/>
+                </xpath>
+                
+                <!-- Make parent_id field invisible for person and freelancer -->
+                <xpath expr="//field[@name='parent_id'][@widget='res_partner_many2one']" position="attributes">
+                    <attribute name="invisible">is_company or partner_custom_type in ['person', 'freelancer']</attribute>
+                </xpath>
+                <xpath expr="//page[@name='contact_addresses']" position="attributes">
+                    <attribute name="autofocus"/>
+                </xpath>
+                <xpath expr="//notebook" position="attributes">
+                    <attribute name="default_active_id">cars_tab</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[1]" position="before">
+                    <page string="Cars" name="cars_tab">
+                        <field name="customer_car_ids" context="{'default_partner_id': id}">
+                            <list string="Customer Cars" editable="bottom" class="customer_car_list">
+                                <field name="sequence"/>
+                                <!-- <field name="name" string="Car ID"/>-->
+                                <field name="name" string="Car"/>
+                                <field name="brand_id" string="Brand"/>
+                                <field name="model_id" string="Model"/>
+                                <field name="vin" string="VIN/CHASSIS"/>
+                                <field name="year"/>
+                                <!--<field name="license_plate"/>-->
+                                <field name="engine_id" string="Engine Code"/>
+                                <!--<field name="fuel_type"/>-->
+                                <field name="vin_photo" widget="image" class="oe_avatar" options="{'zoom': true, 'size': [200, 150]}"/>
+                                <field name="car_photo" widget="image" class="oe_avatar" options="{'zoom': true, 'size': [200, 150]}"/>
+                                <field name="license_plate" widget="image" class="oe_avatar" options="{'zoom': true, 'size': [200, 150]}"/>
+                            </list>
+                            <form>
+                                <sheet>
+                                    <div class="oe_title">
+                                        <h1>
+                                            <field name="name" readonly="1"/>
+                                        </h1>
+                                    </div>
+                                    <group>
+                                        <group>
+                                            <field name="brand_id"/>
+                                            <field name="model_id"/>
+                                            <field name="engine_id"/>
+                                            <field name="year"/>
+                                        </group>
+                                        <group>
+                                            <!--<field name="fuel_type"/>-->
+                                            <field name="vin"/>
+                                            <!--<field name="license_plate"/>-->
+                                        </group>
+                                    </group>
+                                    <group>
+                                        <group string="Car Photo">
+                                            <field name="car_photo" widget="image" class="oe_avatar" options="{'size': [200, 150]}"/>
+                                        </group>
+                                        <group string="VIN Photo">
+                                            <field name="vin_photo" widget="image" class="oe_avatar" options="{'size': [200, 150]}"/>
+                                        </group>
+                                        <group string="Car Plate">
+                                            <field name="license_plate" widget="image" class="oe_avatar" options="{'size': [200, 150]}"/>
+                                        </group>
+                                    </group>
+                                    <notebook>
+                                        <page string="Notes">
+                                            <field name="notes" placeholder="Add any notes about this car..."/>
+                                        </page>
+                                    </notebook>
+                                </sheet>
+                            </form>
+                        </field>
+                    </page>                   
+                    <page string="Address and Details" name="address_details">
+                        <group>
+                            <group string="Address">
+                                <field name="street"/>
+                                <field name="street2"/>
+                                <field name="city"/>
+                                <field name="state_id" options="{'no_open': True}"/>
+                                <field name="zip"/>
+                                <field name="country_id" options="{'no_open': True}"/>
+                            </group>
+                            <group string="Additional Info">
+                                <field name="function" invisible="partner_custom_type != 'person'"/>
+                                <field name="email" widget="email"/>                               
+                                <field name="website" widget="url"/>
+                                <field name="title" invisible="partner_custom_type != 'person'"/>
+                                <field name="category_id" widget="many2many_tags"/>
+                                <field name="vat"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+             
+                <xpath expr="//page[@name='contact_addresses']" position="attributes">
+                    <attribute name="autofocus"/>
+                </xpath>
+                <xpath expr="//group[.//field[@name='street' and not(ancestor::notebook)]]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='vat']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='internal_notes']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='name']" position="attributes">
+                    <attribute name="placeholder">Auto-generated (Customer 01)</attribute>
+                </xpath>
+                <xpath expr="//field[@name='email']" position="attributes">
+                    <attribute name="placeholder">Auto-generated (Client1@Samdo.ae)</attribute>
+                </xpath>          
+                <xpath expr="//page[@name='address_details']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>                
+                <xpath expr="//page[@name='contact_addresses']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='sales_purchases']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='internal_notes']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='followup_tab']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='accounting']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                    <button class="oe_stat_button"
+                            type="action"
+                            name="%(custom_contact_type.action_view_cars)d"
+                            icon="fa-car">
+                        <field string="Cars" name="car_count" widget="statinfo"/>
+                    </button>
+                    <button class="oe_stat_button"
+                            type="object"
+                            name="action_view_cars"
+                            icon="fa-list"
+                            invisible="car_count == 0">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value">
+                                <field name="car_count"/>
+                            </span>
+                            <span class="o_stat_text">Cars</span>
+                        </div>
+                    </button>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_partner_search_custom_type" model="ir.ui.view">
+            <field name="name">res.partner.search.custom.type</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_res_partner_filter" />
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="replace">
+                    <search string="Search Contacts">
+                        <field name="global_search" string="Global Search" />
+                        <field name="name" />
+                        <field name="user_id" string="Salesperson"/>
+                        <field name="mobile_country_id" string="Country"/>
+                        <field name="car_vins" string="VIN" />
+                        <field name="mobile" />
+                        <field name="phone" />
+                        <field name="contact_source" />
+                        <field name="trn" />
+                        <field name="car_brand_search" string="Car Brand"/>
+                        <field name="car_model_search" string="Car Model"/>
+                        <field name="car_year_search" string="Year"/>                       
+                        <separator />
+                        <filter string="Personal" name="filter_partner_person"
+                            domain="[('partner_custom_type', '=', 'person')]" />
+                        <filter string="Company(B2B)" name="filter_partner_company"
+                            domain="[('partner_custom_type', '=', 'company')]" />
+                        <filter string="Garage" name="filter_partner_garage"
+                            domain="[('partner_custom_type', '=', 'garage')]" />
+                        <filter string="Wholesales (EXPORT)" name="filter_partner_wholesales"
+                            domain="[('partner_custom_type', '=', 'wholesales')]" />
+                        <filter string="Shop" name="filter_partner_whole_sales"
+                            domain="[('partner_custom_type', '=', 'whole_sales')]" />
+                        <filter string="Freelancer" name="filter_partner_freelancer"
+                            domain="[('partner_custom_type', '=', 'freelancer')]" />
+                        <filter string="Salesperson" name="filter_and_group_salesperson" 
+                            domain="[('user_id', '!=', False)]" 
+                            context="{'group_by': 'user_id'}"/>
+                        <separator />
+                        <group expand="0" string="Group By">
+                            <filter string="Contact Type" name="groupby_partner_custom_type"
+                                context="{'group_by':'partner_custom_type'}" />
+                            <filter string="Country" name="groupby_country"
+                                context="{'group_by':'mobile_country_id'}" />
+                            <filter string="Source" name="groupby_contact_source"
+                                context="{'group_by':'contact_source'}" />
+                            <filter string="Creation Date" name="groupby_create_date"
+                                context="{'group_by':'create_date:month'}" />
+                            <filter string="TRN" name="groupby_trn"
+                                context="{'group_by':'trn'}" />   
+                            <filter string="Salesperson" name="groupby_create_uid"
+                                context="{'group_by':'create_uid'}" />
+                        </group>
+                    </search>
+                </xpath>
+            </field>
+        </record>
+        <record id="res_partner_kanban_view_custom_mobile" model="ir.ui.view">
+            <field name="name">res.partner.kanban.custom.mobile</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.res_partner_kanban_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//t[@t-name='card']" position="attributes">
+                    <attribute name="class">flex-row-reverse</attribute>
+                </xpath>
+                <xpath expr="//aside[hasclass('o_kanban_aside_full')]" position="replace">
+                    <aside class="o_kanban_aside col-4 position-relative">
+                        <field name="avatar_128" widget="image" class="w-100 h-100" style="object-fit: cover;"/>
+                        <!--<field t-if="record.first_car_brand_logo.raw_value" name="first_car_brand_logo" widget="image" class="position-absolute bottom-0 end-0 bg-white p-1" style="width: 30%; height: 30%; object-fit: contain;"/>-->
+                    </aside>
+                </xpath>
+                <xpath expr="//main" position="attributes">
+                    <attribute name="class">ps-2 ps-md-0 col-8</attribute>
+                </xpath>
+                <xpath expr="//kanban" position="inside">
+                    <field name="first_car_brand_name"/>
+                    <field name="first_car_model_name"/>
+                    <!--<field name="first_car_brand_logo"/>-->
+                </xpath>
+                <xpath expr="//field[@name='display_name']" position="replace">
+                    <field name="mobile" class="mb-0 fw-bold fs-5" placeholder="Mobile Number..."/>
+                </xpath>
+                <xpath expr="//field[@name='email']" position="replace">
+                    <field name="phone" class="text-truncate" placeholder="Phone Number..."/>
+                </xpath>
+                <xpath expr="//field[@name='phone']" position="after">
+                    <field name="display_name" class="text-truncate" placeholder="Name..."/>
+                </xpath>
+                <xpath expr="//field[@name='display_name']" position="after">
+                    <field name="mobile_country_id" class="text-truncate" placeholder="Mobile Country..."/>
+                </xpath>
+                <xpath expr="//field[@name='mobile_country_id']" position="after">
+                    <field name="phone_country_id" class="text-truncate" placeholder="Phone Country..."/>
+                        <div t-if="record.first_car_brand_name.raw_value" class="text-muted mt-1">
+                            <i class="fa fa-car me-1" aria-label="Car"/>
+                            <field name="first_car_brand_name"/>
+                            <span class="mx-1">-</span>
+                            <field name="first_car_model_name"/>
+                        </div>                
+                </xpath>  
+                <xpath expr="//main" position="attributes">
+                    <attribute name="class">ps-2 ps-md-0 col-8</attribute>
+                </xpath>               
+                <xpath expr="//div[hasclass('mb-1')]/field[@name='parent_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//div[hasclass('mb-1')]/field[@name='function']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//div[hasclass('mb-1')]/div" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//div[field[@name='city']]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_partner_tree_custom" model="ir.ui.view">
+            <field name="name">res.partner.tree.custom</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list" position="attributes">
+                    <attribute name="default_order">create_date desc</attribute>
+                </xpath>
+                <xpath expr="//field[@name='complete_name']" position="replace">
+                    <field name="name" string="Name"/>
+                </xpath>
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="mobile_country_id" string="Country"/>
+                    <field name="mobile" string="Main Mobile"/>
+                    <field name="create_uid" string="Created By" widget="many2one_avatar_user"/>
+                    <field name="contact_source" string="Source"/>
+                    <button name="action_view_cars" type="object" string="Cars" icon="fa-car" class="btn-link"/>
+                </xpath>
+                <xpath expr="//field[@name='payment_responsible_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>                
+                <xpath expr="//field[@name='phone']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='user_id']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>                       
+                <xpath expr="//field[@name='country_id']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>                         
+                <xpath expr="//field[@name='activity_ids']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>                
+                <xpath expr="//field[@name='email']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>                
+                <xpath expr="//field[@name='city']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>
+                <xpath expr="//field[@name='payment_responsible_id']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>                                
+            </field>
+        </record>
+        <record id="contacts.action_contacts" model="ir.actions.act_window">
+            <field name="domain">[('user_ids', '=', False)]</field>
+        </record>
+    </data>
+</odoo>

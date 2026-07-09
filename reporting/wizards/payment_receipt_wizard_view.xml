@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Main Wizard Form View -->
+    <record id="view_payment_receipt_wizard_form" model="ir.ui.view">
+        <field name="name">payment.receipt.wizard.form</field>
+        <field name="model">payment.receipt.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Payment Receipt">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="opportunity_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="total_amount" readonly="1" widget="monetary"/>
+                            <field name="amount" widget="monetary"/>
+                            <field name="remaining_amount" readonly="1" widget="monetary"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="payment_methods"/>
+                            <field name="payment_reference"/>
+                            <field name="ref"/>
+                            <field name="show_header_banner" string="Show Header with Banner"/>
+                           <!-- <field name="delivery"/> -->
+                        </group>
+                    </group>
+                    <separator string="Select Receipt Lines"/>
+                    <field name="selected_line_ids" 
+                           nolabel="1" 
+                           domain="[('lead_id', '=', opportunity_id)]"
+                           widget="many2many">
+                        <list string="Customer Needs" create="false" edit="true" delete="true">
+                            <field name="sequence" string='N'/>
+                            <field name="car_id"/>
+                            <field name="spare_name_id"/>
+                            <field name="reference" string="Part Number"/>
+                            <field name="quantity" string="QTY"/>
+                            <field name="status" string="Status"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_create_receipt" string="Generate Receipt" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payment_receipt_wizard" model="ir.actions.act_window">
+        <field name="name">Create Payment Receipt</field>
+        <field name="res_model">payment.receipt.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

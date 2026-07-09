@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- list View -->
+    <record id="view_crm_vendor_tracking_list" model="ir.ui.view">
+        <field name="name">crm.vendor.tracking.list</field>
+        <field name="model">crm.vendor.tracking</field>
+        <field name="arch" type="xml">
+            <list string="Vendor Tracking" decoration-info="outcome_status == 'pending'" decoration-success="outcome_status == 'bought'" decoration-danger="outcome_status == 'cancelled' or outcome_status == 'not_bought'">
+                <field name="sequence" string="N"/>
+                <field name="customer_need_id" string="Customer Need"/>
+                <field name="vendor_id" string="Vendor"/>
+                <field name="contacted_by_id" string="Contacted By"/>
+                <field name="contact_date" string="Contact Date"/>
+                <field name="response_status" string="Response Status"/>
+                <field name="price_provided" string="Price Provided"/>
+                <field name="vendor_price" string="Vendor Price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="availability_status" string="Availability"/>
+                <field name="outcome_status" string="Outcome"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_crm_vendor_tracking_form" model="ir.ui.view">
+        <field name="name">crm.vendor.tracking.form</field>
+        <field name="model">crm.vendor.tracking</field>
+        <field name="arch" type="xml">
+            <form string="Vendor Tracking">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="lead_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="customer_need_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="vendor_id" options="{'no_create': True, 'no_open': False}"/>
+                            <field name="contacted_by_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="contact_date"/>
+                            <field name="response_status"/>
+                            <field name="price_provided"/>
+                            <field name="vendor_price" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not price_provided" required="price_provided"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="availability_status"/>
+                            <field name="outcome_status"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="Add notes about this vendor interaction..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_crm_vendor_tracking_search" model="ir.ui.view">
+        <field name="name">crm.vendor.tracking.search</field>
+        <field name="model">crm.vendor.tracking</field>
+        <field name="arch" type="xml">
+            <search string="Vendor Tracking">
+                <field name="global_search" string="Search..." placeholder="Search by Car, Spare Name, Reference, or Contact Date..."/>
+                <field name="lead_id" string="Lead"/>
+                <field name="customer_need_id" string="Customer Need"/>
+                <field name="vendor_id" string="Vendor"/>
+                <field name="contacted_by_id" string="Contacted By"/>
+                <field name="response_status" string="Response Status"/>
+                <field name="availability_status" string="Availability"/>
+                <field name="outcome_status" string="Outcome"/>
+                <field name="contact_date" string="Contact Date"/>
+                <filter string="Responded" name="responded" domain="[('response_status', '=', 'responded')]"/>
+                <filter string="No Response" name="no_response" domain="[('response_status', '=', 'no_response')]"/>
+                <filter string="Price Provided" name="price_provided" domain="[('price_provided', '=', True)]"/>
+                <filter string="Available" name="available" domain="[('availability_status', '=', 'available')]"/>
+                <filter string="Pending" name="pending" domain="[('outcome_status', '=', 'pending')]"/>
+                <filter string="Bought" name="bought" domain="[('outcome_status', '=', 'bought')]"/>
+                <separator/>
+                <filter string="Today" name="today" domain="[('contact_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="This Week" name="this_week" domain="[('contact_date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="this_month" domain="[('contact_date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Lead" name="group_by_lead" context="{'group_by': 'lead_id'}"/>
+                    <filter string="Customer Need" name="group_by_need" context="{'group_by': 'customer_need_id'}"/>
+                    <filter string="Vendor" name="group_by_vendor" context="{'group_by': 'vendor_id'}"/>
+                    <filter string="Contacted By" name="group_by_contacted_by" context="{'group_by': 'contacted_by_id'}"/>
+                    <filter string="Response Status" name="group_by_response" context="{'group_by': 'response_status'}"/>
+                    <filter string="Availability Status" name="group_by_availability" context="{'group_by': 'availability_status'}"/>
+                    <filter string="Outcome Status" name="group_by_outcome" context="{'group_by': 'outcome_status'}"/>
+                    <filter string="Contact Date" name="group_by_date" context="{'group_by': 'contact_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_crm_vendor_tracking" model="ir.actions.act_window">
+        <field name="name">Vendor Tracking</field>
+        <field name="res_model">crm.vendor.tracking</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_crm_vendor_tracking_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new vendor tracking record
+            </p>
+            <p>
+                Track vendor interactions for customer needs in CRM leads.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item under Vendor Management -->
+    <menuitem
+        id="menu_crm_vendor_tracking"
+        name="Vendor Tracking"
+        parent="custom_contact_type.menu_vendor_list_names_root"
+        action="action_crm_vendor_tracking"
+        sequence="20"/>
+</odoo>
+

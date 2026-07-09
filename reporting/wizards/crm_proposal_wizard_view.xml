@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_proposal_wizard_form" model="ir.ui.view">
+        <field name="name">crm.proposal.wizard.form</field>
+        <field name="model">crm.proposal.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate Customer Proposal">
+                <group>
+                    <field name="lead_id" invisible="1"/>
+                    <field name="show_car_details" invisible="1"/>
+                    <field name="is_first_proposal" invisible="1"/>
+                    <field name="is_company_type" invisible="1"/>
+                    <field name="is_person_type" invisible="1"/>
+                    <field name="partner_custom_type" invisible="1"/>
+                    
+                    <field name="title" options="{'no_open': True, 'no_create': True}" invisible="is_company_type"/>
+                    <field name="customer_name" 
+                           string="Company Name" 
+                           placeholder="Enter Company name..."
+                           invisible="not is_company_type"/>
+                           
+                    <field name="customer_name" 
+                           string="Customer Name" 
+                           placeholder="Enter customer name..."
+                           invisible="is_company_type"/>
+                    
+                    <field name="customer_phone"/>
+                    
+                    <label for="street" string="Address"/>
+                    <div class="o_address_format">
+                        <field name="country_id"
+                               placeholder="Country"
+                               class="o_address_country"
+                               options="{'no_open': True, 'no_create': True}"
+                               required="1"/>      
+                        <field name="state_id"
+                               class="o_address_state"
+                               string="State"
+                               placeholder="State"
+                               options="{'no_open': True, 'no_create': True}"
+                               domain="[('country_id', '=', country_id)]"
+                               context="{'country_id': country_id, 'default_country_id': country_id, 'zip': zip}"
+                               required="country_id and country_id.name == 'United Arab Emirates'"/>  
+                        <field name="city" placeholder="City" class="o_address_city"/>                                                                              
+                        <field name="street" placeholder="Street..." class="o_address_street"/>
+                    </div>
+                    <field name="invoice_date"/>
+                    <field name="expected_delivery_date"/>
+                    <!-- <field name="terms_id" options="{'no_create': True, 'no_open': True}"/>-->
+                </group>
+                
+                <separator/>
+                <group string="Opportunity Discount">
+                    <field name="discount_type"/>
+                    <field name="discount_percentage" invisible="discount_type != 'percentage'"/>
+                    <field name="discount_fixed_amount"
+                           widget="monetary"
+                           options="{'currency_field': 'company_currency_id'}"
+                           invisible="discount_type != 'fixed'"/>
+                </group>
+                <separator/>
+                <group string="Banking Information">
+                    <field name="show_banking_info"/>
+                    <field name="banking_profile_id" invisible="not show_banking_info" options="{'no_create': True, 'no_open': True}"/>
+                    <label for="bank_name" string="Bank Info" invisible="not show_banking_info or not banking_profile_id"/>
+                    <div class="o_row" invisible="not show_banking_info or not banking_profile_id">
+                        <field name="bank_name" placeholder="Bank Name" readonly="1" force_save="1"/>
+                        <field name="account_holder_name" placeholder="Account Holder Name" readonly="1" force_save="1"/>
+                        <field name="account_name" placeholder="Account Name" readonly="1" force_save="1"/>
+                        <field name="account_currency_id" placeholder="Currency" readonly="1" force_save="1"/>
+                    </div>
+                    <label for="iban" string="Account Codes" invisible="not show_banking_info or not banking_profile_id"/>
+                    <div class="o_row" invisible="not show_banking_info or not banking_profile_id">
+                        <field name="iban" placeholder="IBAN" readonly="1" force_save="1"/>
+                        <field name="bic_swift" placeholder="BIC/SWIFT" readonly="1" force_save="1"/>
+                        <field name="account_number" placeholder="Account Number" readonly="1" force_save="1"/>
+                        <field name="routing_code" placeholder="Routing Code" readonly="1" force_save="1"/>
+                    </div>
+                </group>
+
+                <!--<separator string="VAT Settings (Admin Only)" groups="base.group_erp_manager,base.group_system"/>
+                <group groups="base.group_erp_manager,base.group_system">
+                    <field name="vat_price_percentage" string="VAT Price %"/>
+                    <field name="vat_cost_percentage" string="VAT Cost %"/>
+                </group>-->
+                
+                <separator string="Display Options"/>
+                <group>
+                    <group string="Report Settings">
+                        <field name="report_title" widget="radio" options="{'horizontal': true}"/>
+                        <field name="show_header_banner" string="Show Header with Banner"/>
+                        <field name="print_currency" widget="radio" options="{'horizontal': true}"/>
+                        <field name="apply_vat_for_usd" string="Apply VAT for USD" invisible="not is_usd_opportunity"/>
+                        <field name="show_reference_column" string="Show Reference Column"/>
+                        <field name="show_nature_of_part_column" string="Show Nature of Part Column"/>
+                    </group>
+                    <group string="Car Information (Under Address)">
+                        <field name="available_car_ids" invisible="1"/>
+                        <field name="override_car_id" 
+                               options="{'no_create': True, 'no_open': True}" 
+                               domain="[('id', 'in', available_car_ids)]"
+                               placeholder="Custom (Show in Lines)"/>
+                        <field name="show_car_brand_column" string="Show Brand"/>
+                        <field name="show_car_model_column" string="Show Car Model"/>
+                        <field name="show_chassis_column" string="Show Chassis"/>
+                    </group>
+                </group>
+                
+                <separator string="Select Proposal Lines"/>
+                <field name="selected_line_ids" 
+                       nolabel="1" 
+                       domain="[('lead_id', '=', lead_id)]"
+                       widget="many2many">
+                    <list string="Customer Needs" create="false" edit="false" delete="true">
+                        <field name="sequence" string='N'/>
+                        <field name="car_id"/>
+                        <field name="spare_name_id"/>
+                        <field name="reference" string="Part Number"/>
+                        <field name="quantity" string="QTY"/>
+                        <field name="cost"/>
+                        <field name="other_charges" string="Other Charges"/>
+                        <field name="price"/>
+                        <field name="discount" string="Disc. %" column_invisible="parent.discount_type != 'line'"/>
+                        <field name="price_after_discount" string="Total Price" column_invisible="parent.discount_type != 'line'"/>
+                        <field name="nature_of_the_part"/>
+                        <field name="expected_delivery_date" column_invisible="parent.expected_delivery_date != 'custom'"/>
+                    </list>
+                </field>                
+                
+                <separator string="Totals"/>
+                <group class="oe_subtotal_footer oe_right" colspan="2" name="proposal_totals">
+                    <field name="sub_total" string="Total Price Befor Vat" widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                    <field name="discount_amount" string="Discount" widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                    <field name="sub_total_after_discount" string="Total Price After Discount" widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                    <field name="vat_cost" string="Vat Cost 5%" widget="monetary" options="{'currency_field': 'company_currency_id'}" groups="base.group_erp_manager,base.group_system"/>                    
+                    <field name="vat_price" string="Vat Price 5%" widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                    <field name="other_charges" string="Other Charges" widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                    <field name="total_price" string="Total Price" widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                    <field name="payment_receipt_amount" string="Payment Receipt" widget="monetary" options="{'currency_field': 'company_currency_id'}" invisible="payment_receipt_amount == 0"/>
+                    <field name="total_price_after_payment" string="Amount Due" widget="monetary" options="{'currency_field': 'company_currency_id'}" invisible="payment_receipt_amount == 0"/>
+                </group>
+                
+                <footer>
+                    <button name="action_download_proposal" 
+                            type="object" 
+                            class="btn-primary" 
+                            string="Download Proposal"
+                            data-hotkey="q"/>
+
+                    <!--<field name="customer_needs_text" invisible="1"/>-->
+                    <!--<widget name="copy_needs_button" string="Copy"/>-->
+                    
+                    <button string="Cancel" 
+                            special="cancel" 
+                            class="btn-secondary ms-2" 
+                            data-hotkey="z"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

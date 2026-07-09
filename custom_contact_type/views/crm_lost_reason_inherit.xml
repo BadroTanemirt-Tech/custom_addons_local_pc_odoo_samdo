@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="crm_lost_reason_view_form_category_inherit" model="ir.ui.view">
+            <field name="name">crm.lost.reason.form.category.inherit</field>
+            <field name="model">crm.lost.reason</field>
+            <field name="inherit_id" ref="crm.crm_lost_reason_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="x_category_id" string="Category"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="crm_lost_reason_view_list_category_inherit" model="ir.ui.view">
+            <field name="name">crm.lost.reason.list.category.inherit</field>
+            <field name="model">crm.lost.reason</field>
+            <field name="inherit_id" ref="crm.crm_lost_reason_view_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="x_category_id" string="Category"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="crm_lost_reason_view_search_category_inherit" model="ir.ui.view">
+            <field name="name">crm.lost.reason.search.category.inherit</field>
+            <field name="model">crm.lost.reason</field>
+            <field name="inherit_id" ref="crm.crm_lost_reason_view_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="x_category_id" string="Category"/>
+                </xpath>
+                <xpath expr="//filter[@name='filter_active']" position="after">
+                    <filter string="Group By Category" name="group_by_category" context="{'group_by': 'x_category_id'}"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

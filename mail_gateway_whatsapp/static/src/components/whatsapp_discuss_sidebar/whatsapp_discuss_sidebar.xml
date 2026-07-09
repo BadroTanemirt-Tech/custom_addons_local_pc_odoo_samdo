@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- WhatsApp-Only Sidebar Category Item Template -->
+<templates xml:space="preserve">
+    <t t-name="mail_gateway_whatsapp.whatsapp_discuss_sidebar_category_item">
+        <t t-set="category" t-value="component.props.category" />
+                <li
+            t-key="category.id"
+            class="o_DiscussSidebarCategoryItem"
+            t-att-class="{
+                active: category.id === component.store.discuss.activeCategory?.id,
+                'has-badge': category.displayName === 'WhatsApp'
+            }"
+        >
+            <a
+                class="o_DiscussSidebarCategoryItem_button"
+                t-on-click="component.selectCategory(category)"
+            >
+                <i
+                    class="fa fa-comments"
+                    t-if="category.displayName === 'WhatsApp'"
+                />
+                <i class="fa fa-folder" t-else="" />
+                <span class="o_DiscussSidebarCategoryItem_name">
+                    <t t-esc="category.displayName" />
+                </span>
+                <span
+                    class="badge rounded-pill"
+                    t-if="category.unreadCount > 0"
+                >
+                    <t t-esc="category.unreadCount" />
+                </span>
+            </a>
+        </li>
+    </t>
+
+    <!-- WhatsApp Gateway Channels List -->
+    <t t-name="mail_gateway_whatsapp.whatsapp_gateway_channels">
+        <div class="o_DiscussSidebarWhatsappChannels">
+                <t t-foreach="component.whatsappChannels" t-as="channel" t-key="channel.id">
+                <div
+                    class="o_DiscussSidebarChannel"
+                    t-att-class="{
+                        active: channel.id === component.store.discuss.thread?.id
+                    }"
+                    t-on-click="component.selectChannel(channel)"
+                >
+                    <img
+                        t-if="channel.avatarUrl"
+                        class="o_DiscussSidebarChannel_avatar"
+                        t-att-src="channel.avatarUrl"
+                        alt=""
+                    />
+                    <div class="o_DiscussSidebarChannel_content">
+                        <div class="o_DiscussSidebarChannel_name">
+                            <t t-esc="channel.displayName" />
+                        </div>
+                        <div t-if="channel.lastMessage" class="o_DiscussSidebarChannel_preview">
+                            <t t-esc="channel.lastMessage.preview" />
+                        </div>
+                    </div>
+                    <span
+                        t-if="channel.unreadCount > 0"
+                        class="badge rounded-pill bg-danger"
+                    >
+                        <t t-esc="channel.unreadCount" />
+                    </span>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

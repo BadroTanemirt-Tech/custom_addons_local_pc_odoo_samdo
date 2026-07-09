@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_courier_partner_list" model="ir.ui.view">
+        <field name="name">crm.courier.partner.list</field>
+        <field name="model">crm.courier.partner</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_crm_courier_partner_form" model="ir.ui.view">
+        <field name="name">crm.courier.partner.form</field>
+        <field name="model">crm.courier.partner</field>
+        <field name="arch" type="xml">
+            <form string="Courier Partner">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_crm_courier_partner" model="ir.actions.act_window">
+        <field name="name">Courier Partners</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">crm.courier.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new courier partner
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_crm_courier_partner"
+        name="Courier Partners"
+        parent="crm.crm_menu_config"
+        action="action_crm_courier_partner"
+        sequence="20"/>
+</odoo>

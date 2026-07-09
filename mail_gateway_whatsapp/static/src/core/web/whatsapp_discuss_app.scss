@@ -1,0 +1,516 @@
+/* WhatsApp Discuss App Styles */
+
+.o_DiscussApp_whatsapp {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    background: #fff;
+    overflow: hidden;
+    
+}
+
+.o_DiscussApp_header {
+    background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+    color: white;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+}
+
+.o_DiscussApp_header_left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_DiscussApp_title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_DiscussApp_sidebarToggle {
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border: none;
+    font-size: 1.25rem;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.o_DiscussApp_sidebarToggle:hover {
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.o_DiscussApp_sidebarToggle:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.o_DiscussApp_content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    gap: 1px;
+    height: 100%;
+    //background: #eaeaea;
+}
+
+.o_DiscussApp_sidebar {
+    width: 300px;
+    background: white;
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.o_DiscussApp_sidebar_header {
+    background: #f5f5f5;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e0e0e0;
+    flex-shrink: 0;
+}
+
+.o_DiscussApp_sidebar_header h3 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #25d366;
+}
+
+.o_DiscussApp_sidebar_search {
+    margin-top: 0.5rem;
+}
+
+.o_DiscussApp_sidebar_search .input-group {
+    width: 100%;
+}
+
+.o_DiscussApp_sidebar_search .input-group-text {
+    background-color: white;
+    border-right: none;
+    color: #6c757d;
+}
+
+.o_DiscussApp_sidebar_search .form-control {
+    border-left: none;
+    border-right: none;
+}
+
+.o_DiscussApp_sidebar_search .form-control:focus {
+    border-color: #25d366;
+    box-shadow: 0 0 0 0.2rem rgba(37, 211, 102, 0.25);
+}
+
+.o_DiscussApp_sidebar_search .input-group:focus-within .input-group-text {
+    border-color: #25d366;
+}
+
+.o_DiscussApp_search_clear {
+    padding: 0.375rem 0.5rem;
+    color: #6c757d;
+    background-color: white;
+    border-left: none;
+    text-decoration: none;
+}
+
+.o_DiscussApp_search_clear:hover {
+    color: #dc3545;
+}
+
+.o_DiscussApp_sidebar_content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.o_DiscussApp_main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+}
+
+.o_DiscussApp_empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #999;
+}
+
+.o_DiscussApp_thread {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.o_DiscussApp_thread_header {
+    background: #f5f5f5;
+    padding: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+    flex-shrink: 0;
+}
+
+.o_DiscussApp_thread_header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.o_DiscussApp_membersToggle {
+    color: #6c757d;
+    padding: 0.25rem 0.5rem;
+    border: none;
+    font-size: 1rem;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 4px;
+}
+
+.o_DiscussApp_membersToggle:hover {
+    color: #25d366;
+    background: rgba(37, 211, 102, 0.1);
+}
+
+.o_DiscussApp_membersToggle.active {
+    color: #25d366;
+    background: rgba(37, 211, 102, 0.15);
+}
+
+.o_DiscussApp_thread_content {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+}
+
+.o_DiscussApp_membersPanel {
+    background: white;
+    border-left: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.o_DiscussApp_thread_messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.o_DiscussApp_thread_composer {
+    padding: 8px 16px;
+    flex-shrink: 0;
+    background: transparent !important;
+    z-index: 10;
+    border-top: none !important;
+    
+    // Composer styling - Keep original grid layout, just customize colors
+    .o-mail-Composer {
+        // Keep original display: grid from Odoo
+        // Add padding for discuss app style
+        padding: 0 12px 8px 0 !important;
+        
+        // Force show avatar even with inChatWindow: true
+        // Override the o-hasSelfAvatar condition
+        display: grid !important;
+        grid-template-areas:
+            "sidebar-header core-header"
+            "sidebar-main core-main"
+            "sidebar-footer core-footer" !important;
+        grid-template-columns: 48px 1fr !important;
+        grid-template-rows: auto 1fr auto !important;
+        
+        // Avatar sidebar - force display
+        .o-mail-Composer-sidebarMain {
+            display: block !important;
+            grid-area: sidebar-main !important;
+            width: 48px !important;
+            padding-top: 7px !important;
+            
+            img.o-mail-Composer-avatar,
+            .o-mail-Composer-avatar {
+                display: block !important;
+                width: 36px !important;
+                height: 36px !important;
+                border-radius: 50% !important;
+                object-fit: cover !important;
+            }
+        }
+        
+        .o-mail-Composer-coreMain {
+            grid-area: core-main !important;
+        }
+        
+        // Input wrapper - customize background and border
+        .o-mail-Composer-bg {
+            background-color: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.15) !important;
+            border-radius: 8px !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+            
+            &:has(textarea:focus) {
+                border-color: rgba(37, 211, 102, 0.5) !important;
+            }
+        }
+        
+        // Textarea input styling
+        .o-mail-Composer-input {
+            background: transparent !important;
+            
+            &::placeholder {
+                color: #8696a0 !important;
+            }
+        }
+        
+        // Actions area
+        .o-mail-Composer-actions {
+            .btn {
+                color: #54656f !important;
+                
+                &:hover {
+                    color: #25d366 !important;
+                }
+            }
+        }
+        
+        // Send button - WhatsApp green style
+        .o-mail-Composer-send.btn-link {
+            background-color: rgba(37, 211, 102, 0.85) !important;
+            
+            &:hover {
+                background-color: rgba(18, 140, 126, 0.9) !important;
+            }
+            
+            &:disabled {
+                background-color: rgba(0, 0, 0, 0.1) !important;
+            }
+            
+            i.fa-paper-plane-o {
+                color: #fff !important;
+            }
+        }
+    }
+}
+
+/* User's own messages - align to right like WhatsApp */
+/* With inChatWindow: true, isAlignedRight will work automatically */
+.o_DiscussApp_whatsapp .o-mail-Message.o-selfAuthored {
+    // Green background for user's messages
+    .o-mail-Message-bubble {
+        background-color: #d9fdd3 !important;
+        border-color: #d9fdd3 !important;
+    }
+    
+    .o-mail-Message-body {
+        background-color: #d9fdd3 !important;
+    }
+    
+    // Hide author name for own messages
+    .o-mail-Message-author {
+        display: none !important;
+    }
+}
+
+/* Incoming messages styling */
+.o_DiscussApp_whatsapp .o-mail-Message:not(.o-selfAuthored) {
+    .o-mail-Message-bubble {
+        background-color: #ffffff !important;
+        border-color: #e0e0e0 !important;
+    }
+    
+    .o-mail-Message-body {
+        background-color: #c9f8f2 !important;
+    }
+}
+
+/* Sidebar Items */
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: #f5f5f5;
+}
+
+.list-group-item.active {
+    background-color: #e8f5e9;
+    border-left: 3px solid #25d366;
+    padding-left: calc(1rem - 3px);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .o_DiscussApp_sidebar {
+        position: absolute;
+        left: 0;
+        top: 50px;
+        height: calc(100vh - 50px);
+        z-index: 100;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .o_DiscussApp.sidebar-closed .o_DiscussApp_sidebar {
+        transform: translateX(-100%);
+    }
+
+    .o_DiscussApp_content {
+        gap: 0;
+    }
+
+    .o_DiscussApp_main {
+        width: 100%;
+    }
+}
+
+/* Loading State */
+.spinner-border {
+    color: #25d366;
+}
+
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 0.15em;
+}
+
+/* Badges */
+.badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+
+.badge.bg-danger {
+    background-color: #dc3545 !important;
+}
+
+/* Text utilities */
+.text-success {
+    color: #25d366 !important;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* Fix Members panel width in WhatsApp */
+.o_DiscussApp_whatsapp .o-mail-Discuss-panelContainer {
+    width: 300px !important;
+    min-width: 280px !important;
+    max-width: 400px !important;
+}
+
+.o_DiscussApp_whatsapp .o-discuss-ChannelMemberList {
+    width: 100% !important;
+}
+
+.o_DiscussApp_whatsapp .o-discuss-ActionPanel {
+    width: 100% !important;
+}
+/* Fix the width of the composer in the discuss app */
+
+
+
+/* === CHAT WINDOW STYLING FOR WHATSAPP GATEWAY CHANNELS === */
+/* This applies to the popup Chat Windows when opened from Chatter */
+.o-mail-ChatWindow {
+    // Target gateway channel chat windows
+    &:has(.o-mail-Thread[data-channel-type="gateway"]),
+    .o-mail-Thread {
+        // Message body - ensure proper width and text wrapping
+        .o-mail-Message-body {
+            min-width: 40px !important;
+            max-width: 100% !important;
+            word-wrap: break-word !important;
+            white-space: pre-wrap !important;
+            
+            p {
+                margin: 0 !important;
+                white-space: pre-wrap !important;
+            }
+        }
+        
+        // Message content containers - ensure proper width
+        .o-mail-Message-content,
+        .o-mail-Message-textContent {
+            min-width: 50px !important;
+        }
+        
+        // Content wrapper
+        .w-100.o-min-width-0 {
+            min-width: 80px !important;
+        }
+    }
+    
+    // Outgoing messages (from user) - green background, header order: Date - Name
+    .o-mail-Message.o-selfAuthored {
+        .o-mail-Message-body {
+            background-color: #d9fdd3 !important;
+            border-radius: 7px 0 7px 7px !important;
+            padding: 6px 9px !important;
+            min-width: 40px !important;
+        }
+        
+        // Header order: Date first, then author name
+        .o-mail-Message-header {
+            .o-mail-Message-date {
+                order: 1 !important;
+            }
+            
+            .o-mail-Message-author {
+                order: 3 !important;
+            }
+            
+            .fa-whatsapp {
+                order: 2 !important;
+            }
+        }
+    }
+    
+    // Incoming messages (from contact) - white background
+    .o-mail-Message:not(.o-selfAuthored) {
+        .o-mail-Message-body {
+            background-color: #a5f6fc !important;
+            border-radius: 0 7px 7px 7px !important;
+            padding: 6px 9px !important;
+            min-width: 40px !important;
+        }
+        
+        // Header order: Author name first, then date
+        .o-mail-Message-header {
+            .o-mail-Message-author {
+                order: 1 !important;
+            }
+            
+            .fa-whatsapp {
+                order: 2 !important;
+            }
+            
+            .o-mail-Message-date {
+                order: 3 !important;
+            }
+        }
+    }
+}

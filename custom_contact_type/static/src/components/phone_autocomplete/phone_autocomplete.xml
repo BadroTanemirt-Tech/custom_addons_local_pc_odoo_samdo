@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="custom_contact_type.PhoneAutocomplete" owl="1">
+        <div class="o_phone_autocomplete position-relative" 
+             t-on-focusout="onBlur" 
+             t-on-focusin="onFocus">
+            <div class="input-group">
+                <input type="text"
+                       t-ref="inputRef"
+                       class="form-control"
+                       t-att-class="{'is-invalid': state.hasError}"
+                       t-att-id="props.id"
+                       t-att-value="state.currentValue"
+                       t-on-input="onInput"
+                       t-on-keydown="onKeyDown"
+                       t-att-placeholder="props.placeholder || 'Type phone number or search...'"
+                       autocomplete="off"/>
+                <div class="input-group-append" t-if="state.isLoading">
+                    <span class="input-group-text">
+                        <i class="fa fa-spinner fa-spin"/>
+                    </span>
+                </div>
+            </div>
+            <div t-if="state.isLoading and !state.showSuggestions" 
+                 class="text-muted small mt-1">
+                <i class="fa fa-spinner fa-spin me-1"/>
+                Searching...
+            </div>
+            <div t-if="state.hasError" 
+                 class="text-danger small mt-1">
+                <i class="fa fa-exclamation-triangle me-1"/>
+                Search error
+            </div>
+            <div t-if="state.showSuggestions and state.suggestions.length"
+                 class="dropdown-menu show position-absolute w-100 mt-1"
+                 style="z-index: 1000; max-height: 300px; overflow-y: auto;">
+                <div t-foreach="state.suggestions" 
+                     t-as="suggestion" 
+                     t-key="suggestion.value"
+                     class="dropdown-item d-flex align-items-start px-3 py-3"
+                     t-att-class="{'active': suggestion_index === state.selectedIndex}"
+                     style="cursor: pointer; border-bottom: 1px solid #f0f0f0;"
+                     t-on-click.prevent="() => this.onSelect(suggestion)">
+                    <div class="flex-grow-1">
+                        <div class="fw-bold text-primary mb-1">
+                            <i class="fa fa-phone me-2"/>
+                            <t t-esc="suggestion.phone"/>
+                        </div>
+                        <div class="text-dark fw-semibold mb-1">
+                            <i class="fa fa-user me-2"/>
+                            <t t-esc="suggestion.name"/>
+                        </div>
+                        <div t-if="suggestion.email" class="text-muted small mb-1">
+                            <i class="fa fa-envelope me-2"/>
+                            <t t-esc="suggestion.email"/>
+                        </div>
+                        <div t-if="suggestion.street or suggestion.city" class="text-muted small mb-1">
+                            <i class="fa fa-map-marker me-2"/>
+                            <t t-if="suggestion.street" t-esc="suggestion.street"/>
+                            <t t-if="suggestion.street and suggestion.city">, </t>
+                            <t t-if="suggestion.city" t-esc="suggestion.city"/>
+                        </div>
+                        <div t-if="suggestion.customer_cars and suggestion.customer_cars.length" class="text-info small">
+                            <i class="fa fa-car me-2"/>
+                            <span class="badge bg-info text-white me-1">
+                                <t t-esc="suggestion.customer_cars.length"/> cars
+                            </span>
+                            <t t-if="suggestion.customer_cars[0]">
+                                <t t-esc="suggestion.customer_cars[0].brand"/> 
+                                <t t-esc="suggestion.customer_cars[0].model"/>
+                                <t t-if="suggestion.customer_cars[0].year">
+                                    (<t t-esc="suggestion.customer_cars[0].year"/>)
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="ms-2">
+                        <span class="badge" 
+                              t-att-class="suggestion.type === 'customer' ? 'bg-success' : suggestion.type === 'contact' ? 'bg-primary' : 'bg-secondary'">
+                            <t t-if="suggestion.type === 'customer'">Customer</t>
+                            <t t-elif="suggestion.type === 'contact'">Contact</t>
+                            <t t-else="">Lead</t>
+                        </span>
+                        <div class="text-success small mt-1">
+                            <i class="fa fa-magic me-1"/>
+                            Auto-fill
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div t-if="state.showSuggestions and state.suggestions.length === 0 and !state.isLoading and state.currentValue.length >= 3"
+                 class="text-muted small mt-1">
+                <i class="fa fa-search me-1"/>
+                No results found
+            </div>
+            <div t-if="state.showSuggestions and state.suggestions.length > 0"
+                 class="text-muted small mt-1">
+                <small>
+                    <i class="fa fa-info-circle me-1"/>
+                    Use ↑↓ to navigate, Enter to select and auto-fill, Escape to close
+                </small>
+            </div>
+        </div>
+    </t>
+</templates>

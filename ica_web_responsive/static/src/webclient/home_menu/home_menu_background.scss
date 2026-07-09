@@ -1,0 +1,22 @@
+// Shared with web client and login screen
+// Original code : 
+// .o_home_menu_background, .o_web_client.o_home_menu_background {
+//     background: {
+//         size: cover;
+//         attachment: fixed;
+//         color: var(--homeMenu-bg-color, #{$o-gray-200});
+//         image: var(--homeMenu-bg-image, url("/ica_web_responsive/static/img/background-light.png"));
+//     }
+// }
+
+// Custom code Responsive Image: ////////////////////////////////////
+.o_home_menu_background,
+.o_web_client.o_home_menu_background {
+    background-image: var(--homeMenu-bg-image, url("/ica_web_responsive/static/img/background-light.png"));
+    background-color: var(--homeMenu-bg-color, #{$o-gray-200});
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+    background-attachment: scroll; // change from fixed to scroll
+}
+

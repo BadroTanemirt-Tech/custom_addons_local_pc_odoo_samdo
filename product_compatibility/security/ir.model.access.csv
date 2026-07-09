@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_compatibility_user,product.compatibility.user,model_product_compatibility,base.group_user,1,1,1,1
+access_product_custom_category_user,product.custom.category.user,model_product_custom_category,base.group_user,1,1,1,1
+access_product_custom_category_manager,product.custom.category.manager,model_product_custom_category,stock.group_stock_manager,1,1,1,1

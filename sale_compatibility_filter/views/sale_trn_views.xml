@@ -1,0 +1,16 @@
+<odoo>
+<!-- roumaissa: pour ajouter trn au sales  -->
+    <record id="view_order_form_trn" model="ir.ui.view">
+        <field name="name">sale.order.form.trn</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <!-- Checkbox pour afficher/cacher le TRN -->
+                <field name="show_trn"/>
+                <!-- Champ TRN avec visibilité dynamique -->
+                <field name="partner_trn" readonly="1" invisible="not show_trn"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

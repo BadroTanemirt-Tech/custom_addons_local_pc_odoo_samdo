@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Module Category -->
+        <record id="module_category_vendor_tracking" model="ir.module.category">
+            <field name="name">Vendor Tracking</field>
+            <field name="description">User access levels for Vendor Tracking</field>
+            <field name="sequence">26</field>
+        </record>
+
+        <!-- User Group (Read Only) -->
+        <record id="group_vendor_tracking_user" model="res.groups">
+            <field name="name">Vendor Tracking / User</field>
+            <field name="category_id" ref="module_category_vendor_tracking"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Users can read vendor tracking records but cannot create, edit, or delete them.</field>
+        </record>
+
+        <!-- Manager Group (Full Access) -->
+        <record id="group_vendor_tracking_manager" model="res.groups">
+            <field name="name">Vendor Tracking / Manager</field>
+            <field name="category_id" ref="module_category_vendor_tracking"/>
+            <field name="implied_ids" eval="[(4, ref('group_vendor_tracking_user'))]"/>
+            <field name="comment">Managers can create, read, write, and delete vendor tracking records.</field>
+        </record>
+    </data>
+</odoo>
+

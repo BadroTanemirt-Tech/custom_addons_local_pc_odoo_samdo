@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_tree_view_inherit_reorder" model="ir.ui.view">
+        <field name="name">product.template.tree.inherit.reorder</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="priority">99</field> 
+        <field name="arch" type="xml">
+
+            <xpath expr="//list" position="replace">
+                <list string="Product" multi_edit="1" sample="1">
+                    <header>
+                        <button string="Print Labels" type="object" name="action_open_label_layout"/>
+                    </header>
+                    <!--<field name="id" string="N"/>-->
+                    <field name="sequence" string="N"/> 
+                    <field name="oem_number" string="OEM"/>
+                    <field name="default_code" string="REF"/>
+                    <field name="name" string="Spare Parts Name"/>
+                    <field name="brand_id"/>
+                    <button name="action_view_compatibility"
+                            type="object"
+                            string="Cars Compatibility"
+                            icon="fa-car"/>
+                    <field name="qty_available" string="Quantity"/>
+                    <field name="standard_price" string="Cost" widget="monetary" options="{'currency_field': 'cost_currency_id'}" sum="Total Cost"/>
+                    <field name="total_cost" string="Total Cost" widget="monetary" options="{'currency_field': 'cost_currency_id'}" sum="Total Cost"/>
+                    <field name="list_price" string="Price" widget="monetary" options="{'currency_field': 'currency_id'}" sum="Total Price"/>
+                    <field name="total_price" string="Total Price" widget="monetary" options="{'currency_field': 'currency_id'}" sum="Total Price"/>
+                    <field name="product_variant_count" optional="hide"/>
+                    <field name="currency_id" optional="hide"/>
+                    <field name="cost_currency_id" optional="hide"/>
+                    <field name="active" optional="hide"/>
+                    <field name="activity_exception_decoration" widget="activity_exception"/>
+                </list>
+            </xpath>
+        </field>
+    </record>
+    <record id="product_template_tree_view_ensure_cost_sum" model="ir.ui.view">
+        <field name="name">product.template.tree.ensure.cost.sum</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="priority">1000</field> 
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='total_cost']" position="attributes">
+                <attribute name="sum">Total Cost</attribute>
+            </xpath>
+            <xpath expr="//field[@name='total_price']" position="attributes">
+                <attribute name="sum">Total Price</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='standard_price']" position="attributes">
+                <attribute name="sum">Total Cost</attribute>
+            </xpath>
+            <xpath expr="//field[@name='list_price']" position="attributes">
+                <attribute name="sum">Total Price</attribute>
+            </xpath>
+        </field>
+    </record> 
+
+</odoo>

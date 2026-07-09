@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_product_on_hold" model="ir.actions.act_window">
+            <field name="name">Products On Hold</field>
+            <field name="res_model">product.on.hold</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Products requested from CRM that are not yet created in Inventory.</p>
+            </field>
+        </record>
+
+        <menuitem id="menu_product_on_hold_root"
+                  name="Products On Hold"
+                  parent="stock.menu_stock_inventory_control"
+                  action="action_product_on_hold"
+                  sequence="25"/>
+
+        <record id="view_product_on_hold_tree" model="ir.ui.view">
+            <field name="name">product.on.hold.tree</field>
+            <field name="model">product.on.hold</field>
+            <field name="arch" type="xml">
+                <list string="Products On Hold" decoration-danger="status == 'on_hold'" decoration-success="status == 'done'">
+                    <field name="reference"/>
+                    <field name="epc_name"/>
+                    <field name="product_name"/>
+                    <field name="product_type"/>
+                    <field name="cost" optional="hide"/>
+                    <field name="price" optional="hide"/>
+                    <field name="status"/>
+                    <field name="lead_id"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_product_on_hold_form" model="ir.ui.view">
+            <field name="name">product.on.hold.form</field>
+            <field name="model">product.on.hold</field>
+            <field name="arch" type="xml">
+                <form string="Product On Hold">
+                    <sheet>
+                        <group>
+                            <field name="reference" readonly="1"/>
+                            <field name="epc_name" readonly="1"/>
+                            <field name="product_name" readonly="1"/>
+                            <field name="product_type" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="cost" readonly="1"/>
+                            <field name="price" readonly="1"/>
+                            <field name="status" readonly="1"/>
+                            <field name="lead_id" readonly="1"/>
+                            <field name="product_tmpl_id" readonly="1"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

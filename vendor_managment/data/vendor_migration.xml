@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="server_action_vendor_company_migration" model="ir.actions.server">
+        <field name="name">Migrate Vendor List Names to Vendor Companies</field>
+        <field name="model_id" ref="model_vendor_list_names"/>
+        <field name="state">code</field>
+        <field name="code">result = env['vendor.list.names'].migrate_to_companies()
+log('Vendor migration completed: %d companies created, %d vendors updated' % (result['companies_created'], result['vendors_updated']))
+</field>
+    </record>
+    <record id="server_action_vendor_to_res_partner_migration" model="ir.actions.server">
+        <field name="name">Migrate CRM Vendor Records to Contacts</field>
+        <field name="model_id" ref="model_vendor_list_names"/>
+        <field name="state">code</field>
+        <field name="code">result = env['vendor.list.names'].migrate_to_res_partners()
+log('CRM vendor partner migration completed: %s companies, %s partners updated, %s customer need lines updated' % (result['companies'], result['partners_created_or_updated'], result['customer_need_lines_updated']))
+</field>
+    </record>
+</odoo>

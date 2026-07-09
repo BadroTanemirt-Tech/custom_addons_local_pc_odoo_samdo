@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add referred_by to crm.lead form -->
+    <record id="view_crm_lead_form_referral" model="ir.ui.view">
+        <field name="name">crm.lead.form.referral</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='formatted_create_date']" position="after">
+                <field name="referred_by_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

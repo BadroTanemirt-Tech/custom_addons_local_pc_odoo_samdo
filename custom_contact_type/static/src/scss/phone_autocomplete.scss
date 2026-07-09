@@ -1,0 +1,68 @@
+.o_phone_autocomplete {
+    .dropdown-menu {
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        .dropdown-item {
+            transition: all 0.2s ease;
+            min-height: 80px;
+            &:hover,
+            &.active {
+                background-color: #f8f9fa;
+                border-left: 4px solid #007bff;
+                transform: translateX(2px);
+            }
+            &:last-child {
+                border-bottom: none;
+            }
+            .badge {
+                font-size: 0.75rem;
+            }
+        }
+    }
+    .input-group {
+        .form-control {
+            border-right: none;
+            
+            &:focus {
+                border-color: #007bff;
+                box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            }
+            
+            &.is-invalid {
+                border-color: #dc3545;
+            }
+        }
+        .input-group-text {
+            border-left: none;
+            background-color: transparent;
+        }
+    }
+    .text-success {
+        color: #28a745 !important;
+    }
+    
+    .text-info {
+        color: #17a2b8 !important;
+    }
+}
+.o_rtl .o_phone_autocomplete {
+    .dropdown-item {
+        text-align: right;
+        
+        &:hover,
+        &.active {
+            border-left: none;
+            border-right: 4px solid #007bff;
+            transform: translateX(-2px);
+        }
+    }
+}
+@keyframes fillSuccess {
+    0% { background-color: transparent; }
+    50% { background-color: rgba(40, 167, 69, 0.1); }
+    100% { background-color: transparent; }
+}
+.o_phone_autocomplete.success-fill {
+    animation: fillSuccess 1s ease-in-out;
+}

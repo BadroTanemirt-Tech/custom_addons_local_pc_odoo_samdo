@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- roumaissa: ajouter brand au filtrage dans sales reporting -->
+<odoo>
+    <record id="sale_report_search_brand" model="ir.ui.view">
+        <field name="name">sale.report.search.brand</field>
+        <field name="model">sale.report</field>
+        <field name="inherit_id" ref="sale.view_order_product_search"/>
+        <field name="arch" type="xml">
+
+            <!-- GROUP BY : Brand -->
+            <xpath expr="//search/group" position="inside">
+                <filter
+                    name="group_by_brand"
+                    string="Brand"
+                    context="{'group_by': 'brand_id'}"/>
+            </xpath>
+
+            <!-- FILTER : Brand -->
+            <xpath expr="//search" position="inside">
+                <field name="brand_id"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

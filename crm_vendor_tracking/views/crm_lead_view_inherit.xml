@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Inherit CRM Lead Form View to add Vendor Tracking tab -->
+        <record id="crm_lead_view_form_vendor_tracking" model="ir.ui.view">
+            <field name="name">crm.lead.form.vendor.tracking</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Vendor Tracking" name="vendor_tracking" invisible="type != 'opportunity'">
+                        <field name="vendor_tracking_ids" nolabel="1">
+                            <list string="Vendor Tracking" editable="bottom" decoration-info="outcome_status == 'pending'" decoration-success="outcome_status == 'bought'" decoration-danger="outcome_status == 'cancelled' or outcome_status == 'not_bought'">
+                                <field name="sequence" string="N"/>
+                                <field name="customer_need_id" string="Customer Need" options="{'no_create': True, 'no_open': True}" required="1"/>
+                                <field name="vendor_id" string="Vendor" options="{'no_create': True, 'no_open': False}" required="1"/>
+                                <field name="contacted_by_id" string="Contacted By" options="{'no_create': True}" required="1"/>
+                                <field name="contact_date" string="Contact Date" required="1"/>
+                                <field name="response_status" string="Response"/>
+                                <field name="price_provided" string="Price Provided"/>
+                                <field name="vendor_price" string="Price" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not price_provided" required="price_provided"/>
+                                <field name="availability_status" string="Availability"/>
+                                <field name="outcome_status" string="Outcome"/>
+                                <field name="notes" string="Notes"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
+

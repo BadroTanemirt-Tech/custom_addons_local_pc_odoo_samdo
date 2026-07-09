@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account.account_invoices" model="ir.actions.report">
+        <field name="name">Samdo Tax Invoice</field>
+        <field name="report_name">reporting.report_invoice_custom_document</field>
+        <field name="report_file">reporting.report_invoice_custom_document</field>
+        <field name="print_report_name">'Invoice - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="reporting.paperformat_samdo_custom"/>
+    </record>
+
+    <template id="report_invoice_custom_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <t t-set="lines_per_page_normal" t-value="24"/>
+                    <t t-set="lines_per_page_last" t-value="14"/>
+                    <t t-set="all_lines" t-value="[]"/>
+                    <t t-foreach="o.invoice_line_ids" t-as="line">
+                        <t t-if="line.display_type != 'line_section' and line.display_type != 'line_note' and line.quantity > 0">
+                            <t t-set="all_lines" t-value="all_lines + [line]"/>
+                        </t>
+                    </t>
+                    <t t-set="total_lines" t-value="len(all_lines)"/>
+                    <t t-set="total_pages" t-value="1"/>
+                    <t t-if="total_lines &lt;= lines_per_page_last">
+                        <t t-set="total_pages" t-value="1"/>
+                    </t>
+                    <t t-else="">
+                        <t t-set="remaining_after_last" t-value="total_lines - lines_per_page_last"/>
+                        <t t-set="total_pages" t-value="1 + ((remaining_after_last + lines_per_page_normal - 1) // lines_per_page_normal)"/>
+                    </t>
+
+                    <t t-foreach="range(total_pages)" t-as="page_num">
+                        <div class="page-wrapper" t-att-style="'page-break-before: ' + ('always' if page_num > 0 else 'avoid')">
+                            <style>
+                                @page { size: A4; margin: 0; }
+                                .page-wrapper { min-height: 297mm; height: 297mm; position: relative; padding: 5mm 10mm 85mm 10mm; box-sizing: border-box; }
+                                .content-area { min-height: calc(297mm - 90mm); }
+                                .footer-fixed { position: absolute; bottom: -55mm; left: 10mm; right: 10mm; width: calc(100% - 20mm); box-sizing: border-box; }
+                                body { font-family: Arial, sans-serif; font-size: 13px; color: #000; }
+                                .header-table { width: 100%; margin-bottom: 20px; padding-bottom: 5px; }
+                                .company-name { font-size: 20px; font-weight: bold; color: #000; margin-left: 10px; }
+                                .doc-title { text-align: right; color: #E31E24; font-size: 26px; font-weight: bold; }
+                                .doc-subtitle { text-align: right; color: #E31E24; font-size: 18px; font-weight: bold; }
+                                .trn-number { text-align: right; color: #000; font-size: 14px; margin-top: 5px; }
+                                .info-table { width: 100%; margin-bottom: 15px; }
+                                .info-label { font-weight: bold; width: 110px; color: #333; }
+                                .info-val { color: #000; }
+                                .vehicle-details { background-color: #E31E24; color: white; padding: 8px; margin-bottom: 10px; font-weight: bold; }
+                                .items-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                                .items-table th { background-color: #E31E24; color: white; padding: 8px; border: 1px solid #E31E24; text-align: center; font-weight: bold; }
+                                .items-table td { border: 1px solid #ccc; padding: 6px; text-align: center; font-size: 12px; }
+                                .items-table td.desc { text-align: left; }
+                                .total-box { width: 45%; float: right; margin-top: 20px; }
+                                .total-row td { padding: 5px; text-align: right; font-weight: bold; }
+                                .grand-total { background-color: #E31E24; color: white; padding: 8px !important; }
+                                .terms-section { width: 60%; float: left; margin-top: 20px; }
+                                .terms-title { font-weight: bold; font-size: 14px; margin-bottom: 8px; }
+                                .terms-content { font-size: 12px; line-height: 1.6; }
+                                .terms-content ol { margin-left: 20px; padding-left: 0; }
+                                .terms-content li { margin-bottom: 5px; }
+                                .signature-section { width: 35%; float: right; margin-top: 20px; text-align: center; }
+                                .signature-box { border-top: 1px solid #000; padding-top: 5px; margin-top: 40px; }
+                                .footer-contact { width: 100%; text-align: center; font-size: 11px; background-color: #E31E24; color: white; padding: 12px; }
+                                .footer-logos { margin-top: 10px; text-align: center; }
+                                .page-number { text-align: center; font-size: 12px; color: #666; margin-top: 8px; }
+                                .page-total-row { background-color: #f9f9f9; font-weight: bold; }
+                            </style>
+                            
+                            <div class="content-area">
+
+                            <table class="header-table">
+                                <tr>
+                                    <td style="width: 60%; vertical-align: middle;">
+                                        <img src="/custom_contact_type/static/img/header.png" style="max-height: 80px; vertical-align: middle;" alt="Company Logo"/>
+                                    </td>
+                                    <td style="width: 40%; vertical-align: middle; text-align: right;">
+                                        <div class="doc-title">Tax Invoice</div>
+                                        <div class="doc-subtitle">فاتورة ضريبية</div>
+                                        <div class="trn-number">TRN: <span t-esc="o.company_id.vat or '123456789012345'"/></div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <t t-if="page_num == 0">
+                            <table class="info-table">
+                                <tr>
+                                    <td style="width: 55%; vertical-align: top;">
+                                        <div style="font-weight: bold; margin-bottom: 5px; color: #E31E24;">Invoice To:</div>
+                                        <table style="width: 100%;">
+                                            <tr t-if="o.partner_id.partner_custom_type == 'freelancer' or o.partner_id.partner_custom_type == 'person'">
+                                                <td class="info-label">Customer Name:</td>
+                                                <td><span t-field="o.partner_id.name"/></td>
+                                            </tr>
+                                            <tr t-if="o.partner_id.partner_custom_type != 'freelancer' and o.partner_id.partner_custom_type != 'person'">
+                                                <td class="info-label">Company Name:</td>
+                                                <td>
+                                                    <t t-if="o.partner_id.parent_id"><span t-field="o.partner_id.parent_id.name"/></t>
+                                                    <t t-else=""><span t-field="o.partner_id.name"/></t>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="info-label">Phone:</td>
+                                                <td>
+                                                    <span t-if="o.partner_id.phone"><span t-field="o.partner_id.phone"/></span>
+                                                    <span t-if="o.partner_id.phone and o.partner_id.mobile"> / </span>
+                                                    <span t-if="o.partner_id.mobile"><span t-field="o.partner_id.mobile"/></span>
+                                                    <span t-if="not o.partner_id.phone and not o.partner_id.mobile">---</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="info-label">Address:</td>
+                                                <td>
+                                                    <div t-if="o.customer_address" style="font-weight: bold; color: #000; margin-bottom: 2px;">
+                                                        <span t-field="o.customer_address"/>
+                                                    </div>
+                                                    
+                                                    <t t-set="address_partner" t-value="o.partner_shipping_id if o.partner_shipping_id else o.partner_id"/>
+                                                    <t t-if="address_partner and (address_partner.street or address_partner.street2 or address_partner.city or address_partner.state_id or address_partner.zip or address_partner.country_id)">
+                                                        <span t-if="address_partner.street" t-field="address_partner.street"/>
+                                                        <span t-if="address_partner.street and address_partner.street2">, </span>
+                                                        <span t-if="address_partner.street2" t-field="address_partner.street2"/>
+                                                        <span t-if="(address_partner.street or address_partner.street2) and address_partner.city">, </span>
+                                                        <span t-if="address_partner.city" t-field="address_partner.city"/>
+                                                        <span t-if="(address_partner.street or address_partner.street2 or address_partner.city) and address_partner.state_id">, </span>
+                                                        <span t-if="address_partner.state_id" t-field="address_partner.state_id.name"/>
+                                                        <span t-if="(address_partner.street or address_partner.street2 or address_partner.city or address_partner.state_id) and address_partner.zip">, </span>
+                                                        <span t-if="address_partner.zip" t-field="address_partner.zip"/>
+                                                        <span t-if="(address_partner.street or address_partner.street2 or address_partner.city or address_partner.state_id or address_partner.zip) and address_partner.country_id">, </span>
+                                                        <span t-if="address_partner.country_id" t-field="address_partner.country_id.name"/>
+                                                    </t>
+                                                    <t t-elif="not o.customer_address"> <span>---</span>
+                                                    </t>
+                                                </td>
+                                            </tr>
+                                            <tr t-if="o.show_trn">
+                                                <td class="info-label">Customer TRN:</td>
+                                                <td>
+                                                    <t t-if="o.partner_trn"><span t-field="o.partner_trn"/></t>
+                                                    <t t-elif="o.partner_id.trn"><span t-field="o.partner_id.trn"/></t>
+                                                    <t t-else=""><span>---</span></t>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td style="width: 45%; vertical-align: top;">
+                                        <table style="width: 100%;">
+                                            <tr>
+                                                <td class="info-label" style="text-align: right;">Invoice No:</td>
+                                                <td style="text-align: right;"><span t-if="o.name" t-field="o.name"/><span t-if="not o.name">---</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="info-label" style="text-align: right;">Payment:</td>
+                                                <td style="text-align: right;"><span t-if="o.invoice_payment_term_id" t-field="o.invoice_payment_term_id.name"/><span t-if="not o.invoice_payment_term_id">Cash Payment</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="info-label" style="text-align: right;">Salesperson:</td>
+                                                <td style="text-align: right;"><span t-if="o.invoice_user_id" t-field="o.invoice_user_id.name"/><span t-if="not o.invoice_user_id">---</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="info-label" style="text-align: right;">Created By:</td>
+                                                <td style="text-align: right;"><span t-if="o.create_uid" t-field="o.create_uid.name"/><span t-if="not o.create_uid">---</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="info-label" style="text-align: right;">Invoice Date:</td>
+                                                <td style="text-align: right;"><span t-if="o.invoice_date" t-field="o.invoice_date"/><span t-if="not o.invoice_date">---</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <t t-if="o.selected_customer_car_id and len(o.selected_customer_car_id) > 0">
+                                <t t-foreach="o.selected_customer_car_id" t-as="car">
+                                    <div class="vehicle-details">
+                                        <strong>Brand:</strong>
+                                        <img t-if="car.brand_id and car.brand_id.logo"
+                                             t-att-src="image_data_uri(car.brand_id.logo)"
+                                             alt="Brand Logo"
+                                             style="max-height: 24px; max-width: 90px; object-fit: contain; vertical-align: middle;"/>
+                                        <span t-elif="car.brand_id" t-field="car.brand_id.name"/>
+                                        <span t-else="">-</span> |
+                                        <strong>Car Model:</strong> <span t-field="car.model_id.name"/> | 
+                                        <strong>Chassis:</strong> <span t-field="car.vin"/>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-elif="o.partner_id and o.partner_id.customer_car_ids and len(o.partner_id.customer_car_ids) > 0">
+                                <t t-foreach="o.partner_id.customer_car_ids" t-as="car">
+                                    <div class="vehicle-details">
+                                        <strong>Brand:</strong>
+                                        <img t-if="car.brand_id and car.brand_id.logo"
+                                             t-att-src="image_data_uri(car.brand_id.logo)"
+                                             alt="Brand Logo"
+                                             style="max-height: 24px; max-width: 90px; object-fit: contain; vertical-align: middle;"/>
+                                        <span t-elif="car.brand_id" t-field="car.brand_id.name"/>
+                                        <span t-else="">-</span> |
+                                        <strong>Car Model:</strong> <span t-field="car.model_id.name"/> | 
+                                        <strong>Chassis:</strong> <span t-field="car.vin"/>
+                                    </div>
+                                </t>
+                            </t>
+                            </t>
+
+                            <table class="items-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 5%;">No</th>
+                                        <th style="width: 40%;">Description of Items</th>
+                                        <th style="width: 20%;">Part No</th>
+                                        <th style="width: 10%;">Qty</th>
+                                        <th style="width: 10%;">Unit Price</th>
+                                        <th style="width: 15%;">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="current_page_lines_per_page" t-value="lines_per_page_last if page_num == (total_pages - 1) else lines_per_page_normal"/>
+                                    
+                                    <t t-set="start_index" t-value="page_num * lines_per_page_normal"/>
+                                    
+                                    <t t-set="current_page_lines" t-value="all_lines[start_index : start_index + current_page_lines_per_page]"/>
+                                    
+                                    <t t-set="page_subtotal" t-value="0"/>
+
+                                    <t t-foreach="current_page_lines" t-as="line">
+                                        <t t-set="page_subtotal" t-value="page_subtotal + line.price_subtotal"/>
+
+                                        <tr>
+                                            <td><span t-esc="start_index + line_index + 1"/></td>
+                                            <td class="desc">
+                                                <t t-if="line.product_id"><span t-field="line.product_id.name"/></t>
+                                                <t t-else=""><span t-field="line.name"/></t>
+                                            </td>
+                                            <td>
+                                                <span t-if="line.product_id and line.product_id.default_code" t-field="line.product_id.default_code"/>
+                                                <span t-if="not line.product_id or not line.product_id.default_code">---</span>
+                                            </td>
+                                            <td><span t-esc="'{:,.0f}'.format(line.quantity).replace(',', ' ')"/></td>
+                                            <td><span t-esc="'{:,.2f}'.format(line.price_unit).replace(',', ' ')"/></td>
+                                            <td><span t-esc="'{:,.2f}'.format(line.price_subtotal).replace(',', ' ')"/></td>
+                                        </tr>
+                                    </t>
+                                    
+                                    <t t-if="len(current_page_lines) &lt; current_page_lines_per_page">
+                                        <t t-foreach="range(current_page_lines_per_page - len(current_page_lines))" t-as="empty">
+                                            <tr>
+                                                <td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td>
+                                            </tr>
+                                        </t>
+                                    </t>
+
+                                    <tr class="page-total-row">
+                                        <td colspan="5" style="text-align: right; padding-right: 10px;">Page Total</td>
+                                        <td style="text-align: center;">
+                                            <span t-esc="'{:,.2f}'.format(page_subtotal).replace(',', ' ')"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div t-if="page_num == total_pages - 1" style="width: 100%; margin-top: 20px;">
+                                <div class="total-box">
+                                    <table style="width: 100%;">
+                                        <tr class="total-row">
+                                            <td style="text-align: right; padding-right: 10px;">Total</td>
+                                            <td style="text-align: right; white-space: nowrap;">
+                                                <span t-esc="'{:,.2f}'.format(o.amount_untaxed).replace(',', ' ') if o.amount_untaxed else '0.00'"/> AED
+                                            </td>
+                                        </tr>
+                                        <tr class="total-row" t-if="o.amount_tax > 0">
+                                            <td style="text-align: right; padding-right: 10px;">Vat</td>
+                                            <td style="text-align: right; white-space: nowrap;">
+                                                <span t-esc="'{:,.2f}'.format(o.amount_tax).replace(',', ' ') if o.amount_tax else '0.00'"/> AED
+                                            </td>
+                                        </tr>
+                                        <tr class="total-row">
+                                            <td class="grand-total" style="text-align: right; padding-right: 10px;"><strong>Grand Total</strong></td>
+                                            <td class="grand-total" style="text-align: right; white-space: nowrap;">
+                                                <strong><span t-esc="'{:,.2f}'.format(o.amount_total).replace(',', ' ') if o.amount_total else '0.00'"/> AED</strong>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                
+                                <div class="terms-section">
+                                    <div class="terms-title">Terms &amp; Conditions</div>
+                                    <div class="terms-content">
+                                        <ol>
+                                            <li>Received the above parts in good order and condition.</li>
+                                            <li>Exchanges and refunds are allowed within 2 days of purchase, as long as the parts are in their original condition, include all accessories, are in the original packaging, and the original invoice is presented.</li>
+                                            <li>Refunds will be processed through the original payment method, with any applicable transfer fees deducted.</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                                
+                                <div class="signature-section">
+                                    <div class="signature-box">Customer Signature</div>
+                                </div>
+                                
+                                <div style="clear: both;"></div>
+                            </div>
+
+                            </div>
+                            
+                            <div class="footer-fixed">
+                                <div class="footer-contact">
+                                    <div style="text-align: center; margin-bottom: 10px;">
+                                        <strong>+971 488 679 08</strong> | 
+                                        <strong>Shop 17, Al Asmawi Commercial Building 1, Ras Al Khour Industrial Area 2, Dubai, UAE</strong> | 
+                                        <strong>sales@samdo.ae</strong>
+                                    </div>
+                                </div>
+                                <div class="footer-logos">
+                                    <img src="/custom_contact_type/static/img/Logos.png" style="width: 100%; max-width: 900px; height: auto;" alt="Brand Logos"/>
+                                </div>
+                                <div class="page-number">
+                                    Page <t t-esc="page_num + 1"/> of <t t-esc="total_pages"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

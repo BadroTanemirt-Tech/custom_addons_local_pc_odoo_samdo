@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>  
+    <record id="view_vendor_list_names_list" model="ir.ui.view">
+        <field name="name">vendor.list.names.list</field>
+        <field name="model">vendor.list.names</field>
+        <field name="arch" type="xml">
+            <list string="Vendor List Names">
+                <field name="sequence" string='N'/>                
+                <field name="complete_name" string="Vendor"/>
+                <field name="company_id"/>
+                <field name="name" string="Vendor Name"/>
+                <field name="contact"/>
+                <field name="whatsapp"/>
+                <field name="email"/>
+                <field name="wechat" optional="hide"/>
+                <field name="create_date" readonly="1" optional="hide"/>
+                <field name="write_date" readonly="1" optional="hide"/>
+            </list>
+        </field>
+    </record>    
+    <record id="vendor_list_names_form_view" model="ir.ui.view">
+        <field name="name">vendor.list.names.form.main</field>
+        <field name="model">vendor.list.names</field>
+        <field name="arch" type="xml">
+            <form string="Vendor Information">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="name" string="Vendor Name"/>
+                        </group>
+                        <group>
+                            <field name="contact"/>
+                            <field name="whatsapp"/>
+                            <field name="email"/>
+                            <field name="wechat"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_vendor_list_names_search" model="ir.ui.view">
+        <field name="name">vendor.list.names.search</field>
+        <field name="model">vendor.list.names</field>
+        <field name="arch" type="xml">
+            <search string="Search Vendors">
+                <field name="company_id"/>
+                <field name="company_name"/>
+                <field name="complete_name"/>
+                <field name="name"/>
+                <field name="contact"/>
+                <field name="email"/>
+                <filter string="Has Company" name="filter_has_company" domain="[('company_id', '!=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for Vendor List Names -->
+    <record id="action_vendor_list_names" model="ir.actions.act_window">
+        <field name="name">Vendor Names</field>
+        <field name="res_model">vendor.list.names</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Vendor Name
+            </p>
+            <p>
+                Vendor names list helps standardize vendor names across the system.
+            </p>
+        </field>
+    </record>
+
+    <!--<menuitem
+        id="menu_vendor_list_names_action"
+        name="Vendor List"
+        parent="menu_vendor_list_names_root"
+        action="action_vendor_list_names"
+        sequence="10"/>-->
+</odoo>

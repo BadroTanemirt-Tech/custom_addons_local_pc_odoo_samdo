@@ -1,0 +1,672 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="crm_lead_view_form_car_info" model="ir.ui.view">
+            <field name="name">crm.lead.form.car.info</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field name="arch" type="xml"> 
+                <xpath expr="//field[@name='user_id']" position="after">
+                    <field name="formatted_create_date" readonly="1"/>
+                </xpath>    
+                <xpath expr="//field[@name='user_id']" position="before">
+                    <field name="partner_custom_type" readonly="1"/>
+                </xpath>                              
+                <xpath expr="//div[hasclass('col-auto')][.//field[@name='probability']]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//label[@for='email_from'][ancestor::group[@name='opportunity_partner']]" position="attributes">
+                     <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//div[.//field[@name='email_from']][ancestor::group[@name='opportunity_partner']]" position="attributes">
+                     <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//label[@for='date_deadline']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='date_deadline']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='tag_ids']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>                
+                <xpath expr="//span[contains(text(), 'at') and @groups='!crm.group_use_recurring_revenues']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>   
+                <xpath expr="//div[hasclass('oe_title')]/h2" position="replace">
+                    <h2 class="row g-0 pb-3 pb-sm-4 align-items-start">
+                        <div class="col-auto me-5">
+                            <span class="d-block text-muted">Expected Cost</span>
+                            <field name="expected_cost" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                            <div class="text-muted small" invisible="custom_currency != 'USD'">(<field name="total_cost_aed" readonly="1"/> AED)</div>
+                        </div>
+                        <div class="col-auto">
+                            <span class="d-block text-muted">Expected Revenue</span>
+                            <field name="expected_revenue_after_discount" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                            <div class="text-muted small" invisible="custom_currency != 'USD'">(<field name="expected_revenue_after_discount_aed" readonly="1"/> AED)</div>
+                        </div>
+                    </h2>
+                </xpath>
+                
+                <!--<xpath expr="//label[@for='phone']" position="before">
+                    <label for="mobile" class="oe_inline"/>
+                    <div class="o_row o_row_readonly">
+                        <field name="mobile" widget="phone"/>
+                    </div>
+                </xpath>-->
+                <xpath expr="//notebook" position="attributes">
+                    <attribute name="default_active_id">opportunity_car_info</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[1]" position="before">
+                    <page string="Car Information" name="opportunity_car_info" invisible="type != 'opportunity'">
+                        <group>
+                            <group colspan="2">
+                                <separator string="Customer Car Selection"/>
+                                <p class="text-muted">Select a car from the customer's registered vehicles. Car details are read-only to maintain data integrity.</p>
+                            </group>
+                        </group>
+                        
+                        <group>
+                            <group>
+                                <field name="partner_id" invisible="1"/>
+                                <field name="selected_customer_car_id"
+                                       domain="[('partner_id', '=', partner_id)]"
+                                       invisible="not partner_id"
+                                       context="{'default_partner_id': partner_id}"
+                                       options="{'no_create': True, 'no_open': True}"
+                                       placeholder="Select a car from customer's vehicles..."/>
+                            </group>
+                            <group>
+                                <button name="action_view_customer_cars" 
+                                        type="object" 
+                                        string="View All Customer Cars" 
+                                        class="btn-link"
+                                        invisible="not partner_id"
+                                        icon="fa-external-link"/>
+                            </group>
+                        </group>
+                        <group invisible="not selected_customer_car_id">
+                            <group string="Car Details (Read Only)">
+                                <field name="car_display_name" readonly="1"/>
+                                <field name="car_brand_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="car_model_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="car_engine_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="car_year_display" readonly="1"/>
+                            </group>
+                            <group string="Identification">
+                                <field name="car_vin_display" readonly="1"/>
+                            </group>
+                        </group>
+                        <group invisible="not selected_customer_car_id">
+                            <group string="Car Photo">
+                                <field name="car_image_display" 
+                                       widget="image" 
+                                       class="oe_avatar" 
+                                       zoom="1"
+                                       options="{'zoom': true, 'preview_image': 'car_image_display', 'size': [200, 150]}"
+                                       readonly="1"/>
+                            </group>
+                            <group string="VIN Photo">
+                                <field name="vin_image_display" 
+                                       widget="image" 
+                                       class="oe_avatar" 
+                                       zoom="1"
+                                       options="{'zoom': true, 'preview_image': 'vin_image_display', 'size': [200, 150]}"
+                                       readonly="1"/>
+                            </group>
+                        </group>
+                        <group invisible="not selected_customer_car_id" string="Car Notes">
+                            <field name="customer_car_notes" 
+                                   placeholder="Add notes about this car..."
+                                   nolabel="1"/>
+                        </group>
+                    </page>
+                </xpath>
+                <xpath expr="//page[@name='opportunity_car_info']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>                
+                <xpath expr="//page[@name='internal_notes']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='lead']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='priority'][@widget='priority']" position="after">
+                    <field name="show_stage_buttons" invisible="1"/>
+                    <field name="call_1_pressed_date" invisible="1"/>
+                    <field name="call_2_pressed_date" invisible="1"/>
+                    <field name="call_3_pressed_date" invisible="1"/>
+                    <field name="call_1_done" invisible="1"/>
+                    <field name="call_2_done" invisible="1"/>
+                    <field name="call_3_done" invisible="1"/>                    
+
+                    <field name="show_call_1_button" invisible="1"/>
+                    <field name="show_recall_1_button" invisible="1"/>
+                    <field name="show_call_2_button" invisible="1"/>
+                    <field name="show_recall_2_button" invisible="1"/>
+                    <field name="show_call_3_button" invisible="1"/>
+                    <field name="show_recall_3_button" invisible="1"/>
+                    
+                    <button name="action_call_1"
+                            string="Call 1"
+                            type="object"
+                            class="btn-info mt-2"
+                            icon="fa-phone"
+                            invisible="not show_call_1_button"
+                            help="Press to schedule a 1-day reminder"/>
+                    <button name="action_call_1"
+                            string="Recall 1"
+                            type="object"
+                            class="btn-success mt-2"
+                            icon="fa-refresh"
+                            invisible="not show_recall_1_button"
+                            help="Press to reset the call timer"/>
+
+                    <button name="action_call_2"
+                            string="Call 2"
+                            type="object"
+                            class="btn-info mt-2"
+                            icon="fa-phone"
+                            invisible="not show_call_2_button"
+                            help="Press to schedule a 2-day reminder"/>
+                    <button name="action_call_2"
+                            string="Recall 2"
+                            type="object"
+                            class="btn-success mt-2"
+                            icon="fa-refresh"
+                            invisible="not show_recall_2_button"
+                            help="Press to reset the call timer"/>
+
+                    <button name="action_call_3"
+                            string="Call 3"
+                            type="object"
+                            class="btn-info mt-2"
+                            icon="fa-phone"
+                            invisible="not show_call_3_button"
+                            help="Press to schedule a 3-day reminder"/>
+                    <button name="action_call_3"
+                            string="Recall 3"
+                            type="object"
+                            class="btn-success mt-2"
+                            icon="fa-refresh"
+                            invisible="not show_recall_3_button"
+                            help="Press to reset the call timer"/>
+                    
+                    <separator groups="custom_contact_type.group_crm_stage_timer_manager"/>
+                    <button name="action_restart_stage_timer"
+                            string="Restart Timer"
+                            type="object"
+                            class="btn-warning mt-2"
+                            icon="fa-refresh"
+                            groups="custom_contact_type.group_crm_stage_timer_manager"
+                            help="Restart the stage timer from now"/>
+                    <button name="action_stop_stage_timer"
+                            string="Stop Timer"
+                            type="object"
+                            class="btn-secondary mt-2"
+                            icon="fa-stop"
+                            groups="custom_contact_type.group_crm_stage_timer_manager"
+                            help="Stop timer tracking for this opportunity"/>                          
+                </xpath>
+                <!-- END: Send Proposal and Call Buttons Section -->   
+                <xpath expr="//field[@name='priority'][@widget='priority']" position="after">
+                    <field name="vendor_reminder_1_pressed_date" invisible="1"/>
+                    <field name="vendor_reminder_2_pressed_date" invisible="1"/>
+                    <field name="vendor_reminder_1_activity_done" invisible="1"/>
+                    <field name="show_vendor_reminder_1" invisible="1"/>
+                    <field name="show_vendor_reminder_1_locked" invisible="1"/>
+                    <field name="show_vendor_reminder_2" invisible="1"/>
+                    <field name="show_vendor_reminder_2_locked" invisible="1"/>
+                    
+                    <button name="%(custom_contact_type.action_crm_reminder_wizard_step1)d"
+                            string="Reminder 01"
+                            type="action"
+                            class="btn-success mt-2"
+                            icon="fa-clock-o"
+                            invisible="not show_vendor_reminder_1"
+                            help="Click to schedule the 24-hour reminder."/>
+
+                    <button string="Reminder 01 (Locked)"
+                            class="btn-danger mt-2"
+                            icon="fa-lock"
+                            disabled="1"
+                            invisible="not show_vendor_reminder_1_locked"
+                            help="This reminder is locked for 24 hours."/>
+
+                    <button name="%(custom_contact_type.action_crm_reminder_wizard_step2)d"
+                            string="Reminder 02"
+                            type="action"
+                            class="btn-success mt-2"
+                            icon="fa-clock-o"
+                            invisible="not show_vendor_reminder_2"
+                            help="Click to schedule the final reminder."/>
+
+                    <button string="Reminder 02 (Completed)"
+                            class="btn-danger mt-2"
+                            icon="fa-lock"
+                            disabled="1"
+                            invisible="not show_vendor_reminder_2_locked"
+                            help="This reminder is completed."/>
+                </xpath>
+                <xpath expr="//label[@for='phone']" position="before">
+                    <label for="mobile" class="oe_inline"/>
+                    <div class="o_row o_row_readonly">
+                        <field name="mobile" widget="phone" options="{'country_field': 'mobile_country_id'}" style="width: 70%;"/>
+                        <field name="mobile_country_id" readonly="1" force_save="1" options="{'no_open': True, 'no_create': True}" style="width: 30%;"/>
+                    </div>
+                </xpath>
+                <xpath expr="//field[@name='phone'][ancestor::group[@name='opportunity_partner']]" position="attributes">
+                    <attribute name="options">{'country_field': 'phone_country_id'}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='phone'][ancestor::group[@name='opportunity_partner']]" position="after">
+                    <field name="phone_country_id" readonly="1" force_save="1" options="{'no_open': True, 'no_create': True}"/>
+                </xpath>
+                <xpath expr="//div[.//field[@name='phone']][ancestor::group[@name='opportunity_partner']]" position="after">
+                    <label for="custom_currency" string="Currency" class="oe_inline"/>
+                    <div class="o_row o_row_readonly">
+                        <field name="custom_currency" string="Currency"/>
+                    </div>
+                    <label for="exchange_rate" string="Exchange Rate 1$ To :" class="oe_inline" invisible="custom_currency != 'USD'"/>
+                    <div class="o_row o_row_readonly" invisible="custom_currency != 'USD'">
+                        <field name="exchange_rate"/>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="crm_lead_view_form_quick_create_phone" model="ir.ui.view">
+            <field name="name">crm.lead.form.quick.create.phone</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.quick_create_opportunity_form"/>
+            <field name="arch" type="xml">
+                <field name="phone" position="before">
+                    <field name="phone_selection" widget="phone_autocomplete" placeholder="Search by phone number..." help="Type to search existing customers"/>
+                </field>
+                <xpath expr="//field[@name='phone']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='name']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='email_from']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//label[@for='expected_revenue']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//label[@for='expected_revenue']/following-sibling::div" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="crm_case_kanban_view_leads_inherit_phone" model="ir.ui.view">
+            <field name="name">crm.lead.kanban.inherit.phone</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+            <field name="arch" type="xml">
+                <xpath expr="//kanban" position="attributes">
+                    <attribute name="limit">30</attribute>
+                    <attribute name="on_create"></attribute>
+                    <attribute name="quick_create_view"></attribute>
+                    <attribute name="quick_create">false</attribute>
+                </xpath>
+                <xpath expr="//kanban" position="inside">
+                    <field name="first_need_car_display"/>
+                    <field name="first_need_car_brand_logo"/>
+                    <field name="is_overdue"/>
+                    <field name="stage_entry_date"/>
+                    <field name="card_color_state"/>
+                    <field name="card_color_code"/>
+                    <field name="custom_colors_json"/>
+                    <field name="active"/>
+                    <field name="stage_timer_state"/>
+                    <field name="stage_timer_display"/>
+                    <field name="stage_timer_seconds_left"/>
+                    <field name="stage_timer_seconds_total"/>
+                    <field name="total_price_aed"/>
+                    <field name="aed_currency_id"/>
+                    <field name="custom_currency"/>
+                </xpath>
+                <xpath expr="//t[@t-name='card']/div" position="attributes">
+                    <attribute name="t-attf-class">{{(!record.stage_id.raw_value or (record.stage_id.raw_value[1] != 'Won' and record.stage_id.raw_value[1] != 'Lost' and record.stage_id.raw_value[1] != 'WON' and record.stage_id.raw_value[1] != 'LOST')) and record.card_color_state.raw_value ? 'oe_kanban_card_' + record.card_color_state.raw_value : ''}} {{(!record.stage_id.raw_value or (record.stage_id.raw_value[1] != 'Won' and record.stage_id.raw_value[1] != 'Lost' and record.stage_id.raw_value[1] != 'WON' and record.stage_id.raw_value[1] != 'LOST')) and record.is_overdue.raw_value ? 'oe_kanban_card_danger' : ''}}</attribute>
+                </xpath>
+                <xpath expr="//t[@t-name='card']" position="inside">
+                    <t t-if="record.is_overdue.raw_value">
+                    <div class="bg-danger-light p-2 text-center" t-if="record.stage_id.raw_value and record.stage_id.raw_value[1] != 'Won' and record.stage_id.raw_value[1] != 'Lost' and record.stage_id.raw_value[1] != 'WON' and record.stage_id.raw_value[1] != 'LOST'">
+                        <i class="fa fa-exclamation-triangle me-1"/> TimeOver For This Opportunity in This Stage
+                    </div>
+                    </t>
+                </xpath>
+                <xpath expr="//t[@t-name='card']/field[@name='name']" position="before">
+                    <t t-set="timer_state" t-value="record.stage_timer_state.raw_value or 'disabled'"/>
+                    <t t-set="timer_value" t-value="record.stage_timer_display.raw_value"/>
+                    <div class="o_stage_timer_simple"
+                         t-if="timer_value and record.stage_id.raw_value and record.stage_id.raw_value[1] != 'Won' and record.stage_id.raw_value[1] != 'Lost' and record.stage_id.raw_value[1] != 'WON' and record.stage_id.raw_value[1] != 'LOST'"
+                         t-att-data-seconds-left="record.stage_timer_seconds_left.raw_value or 0">
+                        <span class="o_stage_timer_simple_label">Stage Timer</span>
+                        <span class="o_stage_timer_simple_value" t-att-class="{'text-danger': timer_state == 'expired'}">
+                            <t t-esc="timer_value"/>
+                        </span>
+                    </div>
+                </xpath>
+                <xpath expr="//field[@name='priority']" position="after">
+                    <div t-if="record.is_overdue.raw_value" class="text-danger mt-1 o_text_overflow">
+                        <i class="fa fa-clock-o" aria-label="Overdue since"/>
+                        <field name="stage_entry_date" widget="date"/>
+                    </div>
+                </xpath>                             
+                <xpath expr="//field[@name='partner_id']" position="replace">
+                    <div>
+                        <div t-if="record.partner_id.raw_value" class="text-truncate">
+                            <i class="fa fa-partner_id me-1" aria-label="Partner_Id"/>
+                            <field name="partner_id"/>
+                        </div>                        
+                        <div t-if="record.mobile.raw_value" class="text-truncate">
+                            <i class="fa fa-mobile me-1" aria-label="Mobile"/>
+                            <field name="mobile"/>
+                        </div>
+                        <div t-if="record.phone.raw_value" class="text-truncate">
+                            <i class="fa fa-phone me-1" aria-label="Phone"/>
+                            <field name="phone"/>
+                        </div>
+                        <div t-if="record.first_need_car_display.raw_value" class="text-muted">
+                            <i class="fa fa-car me-1" aria-label="Car"/>
+                            <field name="first_need_car_display"/>
+                        </div>                        
+                    </div>
+                </xpath>
+
+                <!-- Replace expected_revenue with total_price_aed in Kanban card -->
+                <xpath expr="//div[.//field[@name='expected_revenue']]" position="replace">
+                    <div>
+                        <t t-if="record.expected_revenue_after_discount_aed.raw_value">
+                            <field name="expected_revenue_after_discount_aed" widget="monetary" options="{'currency_field': 'aed_currency_id'}"/>
+                            <span t-if="record.recurring_revenue and record.recurring_revenue.raw_value" groups="crm.group_use_recurring_revenues"> + </span>
+                        </t>
+                        <t t-if="record.recurring_revenue and record.recurring_revenue.raw_value">
+                            <field class="me-1" name="recurring_revenue_prorated" widget="monetary" options="{'currency_field': 'company_currency'}" groups="crm.group_use_recurring_revenues"/>
+                            <field name="recurring_plan" groups="crm.group_use_recurring_revenues"/>
+                        </t>
+                    </div>
+                </xpath>
+
+                <!--<xpath expr="//field[@name='user_id']" position="before">
+                    <div t-if="record.first_need_car_brand_logo.raw_value" style="width: 100%; text-align: right;">
+                        <field name="first_need_car_brand_logo"
+                               widget="image"
+                               class="oe_avatar mb-1"
+                               style="width: 45px; height: 45px; min-width: 45px; min-height: 75px; max-width: 45px; max-height: 75px; object-fit: contain;"/>
+                    </div>
+                </xpath>-->
+            </field>
+        </record>     
+
+        <!--<record id="view_crm_case_opportunities_filter_vin" model="ir.ui.view">
+            <field name="name">crm.lead.search.opportunity.vin</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='phone_mobile_search']" position="after">
+                    <field name="car_vin_display" string="VIN"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_crm_case_leads_filter_vin" model="ir.ui.view">
+            <field name="name">crm.lead.search.lead.vin</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='phone_mobile_search']" position="after">
+                    <field name="car_vin_display" string="VIN"/>
+                </xpath>
+            </field>
+        </record>-->
+        <record id="view_crm_case_opportunities_filter_custom" model="ir.ui.view">
+            <field name="name">crm.lead.search.opportunity.custom</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+            <field name="priority">99</field>
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="replace">
+                    <search string="Search Opportunities">
+                        <field name="global_search" string="Global Search"/>
+                        <field name="mobile"/>
+                        <field name="partner_id" string="Customer"/>
+                        <field name="mobile_country_id" string="Country"/>
+                        <field name="customer_need_line_ids" string="Cost" filter_domain="[('customer_need_line_ids.cost', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="VIN" filter_domain="[('customer_need_line_ids.car_id.vin', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="Part Number" filter_domain="[('customer_need_line_ids.reference', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="Car Brand" filter_domain="[('customer_need_line_ids.car_id.brand_id.name', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="Car Model" filter_domain="[('customer_need_line_ids.car_id.model_id.name', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="Year" filter_domain="[('customer_need_line_ids.car_id.year', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="Spare Name" filter_domain="[('customer_need_line_ids.spare_name_id.name', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="EPC" filter_domain="[('customer_need_line_ids.epc', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="Nature of Part" filter_domain="[('customer_need_line_ids.nature_of_the_part', '=', self)]"/>                        
+                        <field name="customer_need_line_ids" string="Company Name" filter_domain="[('customer_need_line_ids.vendor_company_id.company_name', 'ilike', self)]"/>
+                        <field name="customer_need_line_ids" string="Vendor Name" filter_domain="[('customer_need_line_ids.vendor_company_id.name', 'ilike', self)]"/>                        
+                        <field name="lost_reason_id" string="Lost Reason"/>
+                        <field name="lost_reason_category_id" string="Lost Category"/>
+                        <filter name="date_deadline" string="Deadline" date="date_deadline" invisible="1"/>
+                        <separator/>
+                        <filter string="Archived / Lost" name="inactive" domain="[('active', '=', False)]" help="Show archived opportunities"/>
+                        <separator/>
+                        <filter string="Select Creation Date" name="creation_date_filter_custom_range"/>
+                        <separator/>
+                        <filter string="Exclude Won/Lost" name="filter_exclude_won_lost"
+                            domain="[('stage_id.name', 'not in', ['Won', 'Lost', 'WON', 'LOST'])]"
+                            help="Hide opportunities in Won or Lost stages"/>
+                        <separator/>
+                        <filter string="My Pipeline" name="assigned_to_me"
+                            domain="[('user_id', '=', uid), ('active', '=', True)]"/>
+                        <separator/>
+                        <filter string="Won" name="filter_custom_won"
+                            domain="['&amp;', ('stage_id.name', 'in', ['Won', 'WON']), ('active', '=', True)]"/>
+                        <filter string="Lost" name="filter_custom_lost"
+                            domain="[('stage_id.name', 'in', ['Lost', 'LOST'])]"/>
+                        <group expand="0" string="Group By">
+                            <filter string="Salesperson" name="salesperson" context="{'group_by':'user_id'}"/>
+                            <filter string="Stage" name="stage" context="{'group_by':'stage_id'}"/>
+                            <filter string="Country" name="group_by_country" context="{'group_by':'mobile_country_id'}"/>
+                            <filter string="Contact Type" name="group_by_contact_type" context="{'group_by': 'partner_custom_type'}"/>
+                            <filter string="Spare Name" name="spare_name" context="{'group_by':'first_spare_name'}"/>
+                            <filter string="Nature of the Part" name="nature_of_the_part" context="{'group_by':'first_nature_of_the_part'}"/>
+                            <filter string="Part Number" name="reference" context="{'group_by':'first_reference'}"/>
+                            <filter string="Car Brand" name="car_brand" context="{'group_by':'first_car_brand_id'}"/>
+                            <filter string="Car Model" name="car_model" context="{'group_by':'first_car_model_id'}"/>
+                            <filter string="Car Year" name="car_year" context="{'group_by':'first_car_year'}"/>
+                            <filter string="Vendor (Company)" name="group_by_vendor" context="{'group_by': 'first_vendor_id'}"/>
+                            <filter string="Vendor Type" name="group_by_vendor_type" context="{'group_by': 'vendor_type'}"/>   
+                            <filter string="Lost Reason" name="lost_reason" context="{'group_by':'lost_reason_id'}"/>
+                            <filter string="Lost Reason Category" name="group_by_lost_category" context="{'group_by':'lost_reason_category_id'}"/>                      
+                            <filter string="Creation Date" name="month" context="{'group_by':'create_date:month'}"/>
+                        </group>
+                    </search>
+                </xpath>
+            </field>
+        </record>        
+
+        <record id="crm_lead_view_form_customer_needs_table" model="ir.ui.view">
+            <field name="name">crm.lead.form.customer.needs.table</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook/page[1]" position="before">
+                    <page string="Customer Needs" name="opportunity_customer_needs" invisible="type != 'opportunity'">
+                        <!--<group>
+                            <button name="action_open_customer_needs_ai_import_wizard"
+                                    type="object"
+                                    string="Import AI Needs"
+                                    class="btn-primary"
+                                    icon="fa-upload"
+                                    invisible="not partner_id"
+                                    help="Import customer needs from Excel file using AI matching"/>
+                        </group>-->
+                        
+                        <div class="mb-2 mt-2">
+                            <button name="action_open_customer_needs_import_wizard"
+                                    string="Import Needs (Excel)"
+                                    type="object"
+                                    class="btn-primary"
+                                    icon="fa-upload"/>
+                        </div>
+
+                        <field name="customer_need_line_ids" nolabel="1" class="customer_needs_one2many_js">
+                            <list string="Customer Needs" editable="bottom">
+                                <field name="sequence" string='N'/>
+                                <button name="action_duplicate_line" type="object" icon="fa-copy" title="Duplicate this line" class="btn-link" width="30"/>
+                                <field name="car_id" placeholder="Select a Car" options="{'no_create': True, 'no_open': True}" required="parent.partner_custom_type not in ['whole_sales', 'wholesales']" style="width: 15%; word-break: break-all;"/>
+                                <field name="car_brand_name" string="Brand" required="parent.partner_custom_type not in ['whole_sales', 'wholesales']" style="width: 10%; word-break: break-all;"/>
+                                <field name="car_model_name" string="Model" required="parent.partner_custom_type not in ['whole_sales', 'wholesales']" style="width: 10%; word-break: break-all;"/>
+                                <field name="car_year" string="Year" style="width: 8%; word-break: break-all;"/>
+                                <button name="action_open_car_details" type="object" string="" icon="fa-info-circle" help="View Car Details" class="oe_link p-0" />
+                                <!--<field name="reference" string="Part Number"/>-->
+                                <field name="reference" options="{'no_open': True}" context="{'show_only_default_code': True, 'customer_need_reference_placeholder': True, 'customer_need_lead_id': parent.id}"/>
+                                <!--<field name="unlisted_reference" invisible="reference"/>-->
+
+
+                                <button name="action_open_part_analysis" type="object" string="" icon="fa-history" help="Part Number Analysis" class="oe_link p-0" />                                
+                                <field name="spare_name_id" string="Spare Name" class="text-wrap"/>
+                                <field name="epc" string="EPC" class="text-wrap"/>
+                                <field name="item_image" string="Item Image" widget="image" options="{'size': [64, 64]}" optional="show" column_invisible="parent.partner_custom_type != 'wholesales'"/>
+                                <field name="quantity" string="QTY"/>
+                                <field name="price_usd" string="Price $" invisible="not show_price_usd" column_invisible="not parent.has_vendor_deals_in_dollar"/>
+                                <field name="vendor_company_id" string="Vendors" options="{'no_create': True, 'no_open': False}" placeholder="Select Company and Vendor" class="text-wrap"/>
+                                <field name="cost"/>
+                                <field name="other_charges"/>
+                                <field name="cost_aed" readonly="1" column_invisible="parent.custom_currency != 'USD'"/>
+                                <field name="price"/>
+                                <field name="price_aed" readonly="1" column_invisible="parent.custom_currency != 'USD'"/>
+                                <field name="discount" string="Disc. %" optional="show" column_invisible="parent.discount_type != 'line'"/>
+                                <field name="price_after_discount" string="Final Price" optional="show" column_invisible="parent.discount_type != 'line'"/>
+                                <field name="nature_of_the_part" string="Nature of the Part" placeholder="Select Nature of the Part"/>
+                                <field name="expected_delivery_date" string="Expected Delivery" optional="show" readonly="not expected_delivery_editable"/>
+                                <!--<field name="proposed_price"/>-->           
+                                <!--<field name="description" class="text-wrap"/>-->
+                                <field name="last_update"/>
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="usd_currency_id" column_invisible="1"/>
+                                <field name="show_price_usd" column_invisible="1"/>
+                            </list>
+                        </field>
+
+                        <group string="Opportunity Discount" name="opportunity_discount_group" invisible="type != 'opportunity'">
+                            <field name="discount_type"/>
+                            <field name="discount_percentage" invisible="discount_type != 'percentage'"/>
+                            <field name="discount_fixed_amount"
+                                   widget="monetary"
+                                   options="{'currency_field': 'company_currency'}"
+                                   invisible="discount_type != 'fixed'"/>
+                        </group>
+
+                        <group class="oe_subtotal_footer oe_right" colspan="2" name="customer_needs_total">
+                            <field name="expected_cost" string="Total Cost" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                            <xpath expr="//field[@name='total_cost']" position="after">
+                                <div class="text-muted text-end" invisible="custom_currency != 'USD'">
+                                    (<field name="total_cost_aed" nolabel="1" class="oe_inline"/> AED)
+                                </div>
+                            </xpath>
+                            <field name="total_other_charges" string="Other Charges" widget="monetary" options="{'currency_field': 'company_currency'}" invisible="total_other_charges == 0"/>
+                            <div class="text-muted text-end" invisible="custom_currency != 'USD'">
+                                (<field name="total_other_charges_aed" nolabel="1" class="oe_inline"/> AED)
+                            </div>
+                            <field name="expected_revenue" string="Total Price" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                            <xpath expr="//field[@name='total_price']" position="after">
+                                <div class="text-muted text-end" invisible="custom_currency != 'USD'">
+                                    (<field name="total_price_aed" nolabel="1" class="oe_inline"/> AED)
+                                </div>
+                            </xpath>
+                            <field name="expected_revenue_after_discount"
+                                   string="Total Price After Discount"
+                                   widget="monetary"
+                                   options="{'currency_field': 'company_currency'}"
+                                   invisible="discount_type in ('off', 'line')"/>
+
+                            <div class="text-muted text-end" invisible="discount_type in ('off', 'line') or custom_currency != 'USD'">
+                                (<field name="expected_revenue_after_discount_aed" nolabel="1" class="oe_inline"/> AED)
+                            </div>
+                        </group>                       
+                    </page>
+                </xpath>
+                <xpath expr="//field[@name='priority'][@widget='priority']" position="after">
+                    <field name="show_download_customer_needs_button" invisible="1"/>
+                </xpath>
+                <xpath expr="//button[@name='%(custom_contact_type.action_crm_reminder_wizard_step2)d']" position="after">
+                    <button name="action_open_customer_needs_download_wizard"
+                        string="Download Customer Needs"
+                        type="object"
+                        class="btn-secondary mt-2"
+                        icon="fa-download"
+                        invisible="show_download_customer_needs_button == False"
+                        help="Export the current customer needs lines to Excel."/>
+                </xpath>                
+            </field>
+        </record>   
+
+        <record id="crm_case_tree_view_oppor_inherit_cost" model="ir.ui.view">
+            <field name="name">crm.lead.list.opportunity.inherit.cost</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+            <field name="arch" type="xml">                
+                <xpath expr="//field[@name='country_id']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+                
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+                
+                <xpath expr="//field[@name='contact_name']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='user_id']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="partner_id" string="Contact Name" widget="res_partner_many2one"/>
+                    
+                    <field name="mobile_country_id" string="Country" optional="show" options="{'no_open': True, 'no_create': True}"/>
+                    
+                    <field name="mobile" optional="show"/>
+                    
+                    <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                </xpath>
+
+                <xpath expr="//field[@name='expected_revenue']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='expected_revenue']" position="after">
+                    <field name="expected_revenue_after_discount_aed" string="Expected Revenue (AED)" sum="Expected Revenues AED" widget="monetary" options="{'currency_field': 'aed_currency_id'}"/>
+                    <field name="aed_currency_id" column_invisible="1"/>
+                    <field name="total_cost_aed" string="Expected Cost (AED)" sum="Total Expected Costs AED" widget="monetary" options="{'currency_field': 'aed_currency_id'}"/>                    
+                </xpath>                
+
+                <xpath expr="//field[@name='email_from']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>
+                
+                <xpath expr="//field[@name='stage_id']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>
+                
+                <xpath expr="//button[@name='%(crm.action_lead_mail_compose)d']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>   
+                <xpath expr="//field[@name='recurring_revenue_monthly']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                    <attribute name="column_invisible">1</attribute>
+                    <attribute name="invisible">1</attribute>
+                </xpath>                                         
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tecdoc_cache_user,tecdoc.product.cache.user,model_tecdoc_product_cache,group_tecdoc_user,1,1,1,0
+access_tecdoc_cache_manager,tecdoc.product.cache.manager,model_tecdoc_product_cache,group_tecdoc_manager,1,1,1,1
+access_tecdoc_wizard_user,tecdoc.search.wizard.user,model_tecdoc_search_wizard,group_tecdoc_user,1,1,1,1
+access_tecdoc_config_manager,res.config.settings.manager,base.model_res_config_settings,group_tecdoc_manager,1,1,1,1

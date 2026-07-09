@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_crm_vendor_tracking_user,crm.vendor.tracking.user,model_crm_vendor_tracking,crm_vendor_tracking.group_vendor_tracking_user,1,1,1,0
+access_crm_vendor_tracking_manager,crm.vendor.tracking.manager,model_crm_vendor_tracking,crm_vendor_tracking.group_vendor_tracking_manager,1,1,1,1
+

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_template_user,Product Template User,model_product_template,base.group_user,1,0,0,0
+access_product_template_edit,Product Template Edit,model_product_template,product_custom_fields.group_can_edit_prices,1,1,0,0

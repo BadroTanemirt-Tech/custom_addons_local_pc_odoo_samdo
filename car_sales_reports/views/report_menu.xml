@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_customer_car_report" model="ir.actions.act_window">
+        <field name="name">Customers by Car Type</field>
+        <field name="res_model">customer.car</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_by_brand': 1}</field>
+    </record>
+
+    <menuitem
+        id="menu_car_reports_root"
+        name="Car Business Reports"
+        parent="account.menu_finance_reports"
+        sequence="100"/>
+
+    <menuitem
+        id="menu_action_sales_analysis_wizard"
+        name="Sales &amp; Profitability"
+        parent="menu_car_reports_root"
+        action="action_sales_analysis_wizard"
+        sequence="10"/>
+    
+    <menuitem
+        id="menu_action_customer_car_report"
+        name="Customer Fleet Analysis"
+        parent="menu_car_reports_root"
+        action="action_customer_car_report"
+        sequence="20"/>
+</odoo>

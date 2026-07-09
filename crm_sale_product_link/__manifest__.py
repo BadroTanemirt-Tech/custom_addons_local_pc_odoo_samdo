@@ -1,0 +1,33 @@
+{
+    'name': 'CRM Sales Link & Product Reference',
+    'version': '18.0.1.0.0',
+    'category': 'Sales/CRM',
+    'summary': 'Sync CRM opportunities with sales orders, link customer cars, '
+               'and add product reference auto-select on sale order lines',
+    'author': 'Yasser nafir, badreddine',
+    'depends': [
+        'crm',
+        'sale',
+        'sale_crm',
+        'sale_stock',
+        'sale_management',
+        'stock',
+        'product',
+        'om_account_accountant',
+        'custom_contact_type',
+        'car_management',
+        'car_validation_enhancements',
+        'reporting',
+    ],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/crm_lead_view.xml',
+        'views/sale_order_view.xml',
+        'views/sale_order_line_view.xml',
+        'views/account_move_view.xml',
+    ],
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+    'license': 'LGPL-3',
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_product_template_form_move_epc" model="ir.ui.view">
+            <field name="name">product.template.form.move.epc</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product_custom_fields.product_template_form_view_inherit_custom_fields"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='epc']" position="replace"/>
+                <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                    <label for="epc" string="EPC"/>
+                    <h1>
+                        <div class="d-flex">
+                            <field name="epc" class="text-break" options="{'line_breaks': False}" widget="text" placeholder="EPC"/>
+                        </div>
+                    </h1>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

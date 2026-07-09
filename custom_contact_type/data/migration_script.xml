@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <function model="ir.model.fields" name="search">
+            <value eval="[('model', '=', 'customer.need.line'), ('name', '=', 'spare_name_id')]"/>
+        </function>
+        <record id="backup_old_spare_names" model="ir.actions.server">
+            <field name="name">Backup Old Spare Names</field>
+            <field name="model_id" ref="model_customer_need_line"/>
+            <field name="state">code</field>
+            <field name="code">
+env.cr.execute("""
+    UPDATE customer_need_line 
+    SET old_spare_name_id = spare_name_id 
+    WHERE spare_name_id IS NOT NULL 
+    AND old_spare_name_id IS NULL
+""")
+env.cr.commit()
+
+env.cr.execute("SELECT COUNT(*) FROM customer_need_line WHERE old_spare_name_id IS NOT NULL")
+count = env.cr.fetchone()[0]
+log(f" Save {count} old spare names to backup field.")
+            </field>
+        </record>
+        
+        <record id="fix_null_constraints_action" model="ir.actions.server">
+            <field name="name">Fix NULL Constraints</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="binding_model_id" ref="base.model_res_partner"/>
+            <field name="state">code</field>
+            <field name="code">
+model = env['crm.lead']
+model.fix_null_constraints()
+            </field>
+        </record>
+
+        <record id="fix_legacy_invoice_management_action" model="ir.actions.server">
+            <field name="name">Fix Legacy Proposal Form Data</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="binding_model_id" ref="base.model_res_partner"/>
+            <field name="state">code</field>
+            <field name="code">
+env['invoice.management'].fix_legacy_proposal_lines_and_salesperson()
+            </field>
+        </record>
+
+        <record id="fill_legacy_invoice_management_lines_from_needs_action" model="ir.actions.server">
+            <field name="name">DANGEROUS: Fill Proposal Lines From Customer Needs</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="binding_model_id" ref="base.model_res_partner"/>
+            <field name="state">code</field>
+            <field name="code">
+# WARNING: This rebuilds empty proposal lines from CURRENT customer needs,
+# which may not match the originally selected lines in the proposal wizard.
+env['invoice.management'].fix_legacy_proposal_lines_and_salesperson(allow_fill_lines_from_customer_needs=True)
+            </field>
+        </record>
+
+        <record id="fix_null_invoice_management_totals_action" model="ir.actions.server">
+            <field name="name">Fix NULL Proposal Totals</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="binding_model_id" ref="base.model_res_partner"/>
+            <field name="state">code</field>
+            <field name="code">
+env['invoice.management'].fix_null_totals_on_invoice_management()
+            </field>
+        </record>
+
+        <record id="fix_preview_attachment_binding_action" model="ir.actions.server">
+            <field name="name">Fix Proposal Preview Attachment Binding</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="binding_model_id" ref="base.model_res_partner"/>
+            <field name="state">code</field>
+            <field name="code">
+env['invoice.management'].fix_preview_attachment_binding()
+            </field>
+        </record>
+    </data>
+</odoo>

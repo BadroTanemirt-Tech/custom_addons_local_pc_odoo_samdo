@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_whatsapp_navigation_wizard_form" model="ir.ui.view">
+        <field name="name">whatsapp.navigation.wizard.form</field>
+        <field name="model">whatsapp.navigation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Navigate to">
+                <group>
+                    <field name="partner_id" readonly="1"/>
+                    <field name="opportunity_ids" invisible="1"/>
+                    <field name="no_opportunities" invisible="1"/>
+                    <field name="opportunities_count" invisible="1"/>
+                    <field name="action_type" widget="radio" options="{'horizontal': true}"/>
+                    <field name="opportunity_id" 
+                           invisible="action_type != 'crm' or no_opportunities"
+                           domain="[('id', 'in', opportunity_ids)]"
+                           options="{'no_create': True, 'no_open': True}"
+                           placeholder="Select an opportunity (optional - leave empty to see all opportunities)"/>
+                </group>
+                <!-- Warning message when CRM is selected but no opportunities found -->
+                <div invisible="action_type != 'crm' or not no_opportunities" 
+                     class="alert alert-warning" role="alert" style="margin: 10px;">
+                    <i class="fa fa-exclamation-triangle" title="Warning"/> 
+                    <strong>No Opportunity Found!</strong>
+                    <p style="margin-top: 5px;">There is no CRM opportunity linked to this phone number or contact. 
+                    You can create a new opportunity from the CRM module.</p>
+                </div>
+                <!-- Info message showing count when opportunities exist -->
+                <div invisible="action_type != 'crm' or no_opportunities" 
+                     class="alert alert-info" role="alert" style="margin: 10px;">
+                    <i class="fa fa-info-circle" title="Info"/> 
+                    <span><field name="opportunities_count" readonly="1" nolabel="1" class="oe_inline"/> opportunity(ies) found for this contact.</span>
+                </div>
+                <footer>
+                    <button string="Go" name="action_navigate" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_whatsapp_navigation_wizard" model="ir.actions.act_window">
+        <field name="name">Navigate to</field>
+        <field name="res_model">whatsapp.navigation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
+

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_customer_needs_download_wizard" model="ir.ui.view">
+        <field name="name">crm.customer.needs.download.wizard.form</field>
+        <field name="model">crm.customer.needs.download.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Download Customer Needs" class="o_customer_needs_download_wizard">
+                <group>
+                    <field name="lead_id" readonly="1"/>
+                    <field name="file_name"/>
+                </group>
+                <separator string="Columns"/>
+                <group>
+                    <field name="column_line_ids" nolabel="1">
+                        <list editable="bottom" class="o_simple_columns_list" create="false" delete="false">
+                            <field name="sequence" invisible="1"/>
+                            <field name="is_selected" string="Include"/>
+                            <field name="label" string="Column" readonly="1"/>
+                            <field name="description" invisible="1"/>
+                            <field name="field_name" invisible="1"/>
+                        </list>
+                    </field>
+                </group>
+                <separator string="Customer Needs Lines"/>
+                <group>
+                    <field name="selected_line_ids"
+                        widget="many2many"
+                        domain="[('lead_id', '=', lead_id)]"
+                        options="{'no_create': True, 'no_open': True}">
+                        <list string="Customer Needs" create="false" edit="false" delete="false">
+                            <field name="sequence" string="N"/>
+                            <field name="car_id"/>
+                            <field name="spare_name_id"/>
+                            <field name="epc"/>
+                            <field name="reference"/>
+                            <field name="quantity"/>
+                        </list>
+                    </field>
+                </group>
+                <footer>
+                    <button name="action_download" string="Download" type="object" class="btn-primary" icon="fa-download"/>
+                    
+                    <field name="customer_needs_text" invisible="1"/>
+                    <widget name="copy_needs_button" string="Copy to WhatsApp"/>
+                    
+                    <button string="Cancel" class="btn-secondary ms-2" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
+

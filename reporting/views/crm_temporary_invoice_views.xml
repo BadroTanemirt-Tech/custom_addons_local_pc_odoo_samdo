@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_crm_temporary_invoice_list" model="ir.ui.view">
+        <field name="name">crm.temporary.invoice.list</field>
+        <field name="model">crm.temporary.invoice</field>
+        <field name="arch" type="xml">
+            <list string="Invoices" class="crm_temporary_invoice_list">
+                <field name="id" string="N°" optional="show"/>
+                <field name="invoice_date" string="Date" optional="show"/>
+                <field name="name" string="Invoice number" optional="show"/>
+                <field name="customer_name" string="Customer name" optional="show"/>
+                <field name="address" string="Address" optional="show"/>
+                <field name="partner_custom_type" string="Customer Type" optional="show"/>
+                <field name="car_brand_name" string="Brand" optional="show" class="text-center"/>
+                <field name="car_model_name" string="Model" optional="show" class="text-center"/>
+                <field name="car_year" string="Year" optional="show" class="text-center" width="4rem"/>
+                <field name="cost_aed" string="Cost" sum="Total Cost" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="other_charges_aed" string="Other Charges" sum="Other Charges" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="vat_cost_aed" string="VAT" sum="VAT" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="cost_after_vat_aed" string="Cost After Vat" sum="Cost After Vat" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="sub_total_aed" string="Total Price Befor Vat" sum="Total Price Befor Vat" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>                
+                <field name="discount_amount_aed" string="Discount" sum="Discount" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="sub_total_after_discount_aed" string="Total Price After Discount" sum="Total Price After Discount" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="vat_price_aed" string="VAT" sum="VAT" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <!-- <field name="total_price_before_discount" string="Total Price Before Discount With VAT" sum="Total Price Before Discount" optional="show" class="text-center"/> -->
+                <field name="grand_total_aed" string="Total Price" sum="Total Price" widget="monetary" options="{'currency_field': 'aed_currency_id'}" optional="show" class="text-center"/>
+                <field name="aed_currency_id" column_invisible="1" optional="show"/>
+                <field name="gross_value_aed" decoration-bf="1" optional="hide"/>
+                <field name="payment_details" column_invisible="True"/>
+                <field name="payment_type" widget="selection_tooltip" string="Payment Type" optional="show" class="text-center"/>
+                <field name="contact_source_id" string="Source" optional="show" class="text-center" width="7rem"/>
+                <field name="salesperson_id" widget="many2one_avatar_user" string="Sales person" optional="show" width="12rem" class="text-center"/>
+                <button name="action_preview_invoice" type="object" string="Preview" class="btn-primary" icon="fa-eye"/>
+                <button name="action_download_invoice" type="object" string="Download" class="btn-secondary" icon="fa-download"/>
+                <field name="status" 
+                       widget="badge" 
+                       decoration-info="status == 'draft'" 
+                       decoration-success="status == 'confirmed'" 
+                       optional="show" class="text-center" width="7rem"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_crm_temporary_invoice_search" model="ir.ui.view">
+        <field name="name">crm.temporary.invoice.search</field>
+        <field name="model">crm.temporary.invoice</field>
+        <field name="arch" type="xml">
+            <search string="Search Invoices">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="address"/>
+                <field name="phone"/>
+                <field name="opportunity_id"/>
+                <field name="receipt_id"/>
+                <field name="partner_custom_type"/>
+                <field name="car_brand_name"/>
+                <field name="car_model_name"/>
+                <field name="car_year"/>
+                <field name="payment_type"/>
+                <field name="payment_details"/>
+                <field name="part_numbers"/>
+                <field name="salesperson_id" context="{'active_test': False}"/>
+                <field name="status" 
+                       widget="badge" 
+                       decoration-info="status == 'draft'" 
+                       decoration-success="status == 'confirmed'" 
+                       optional="show"/>
+                <separator/>
+
+                <filter string="No Preview" name="exclude_preview" domain="[('name','not in', ['PREVIEW', 'PREVIEW (Edit)'])]" />
+
+                <separator/>
+                
+                <filter string="Today" name="today"
+                    domain="[('invoice_date', '=', context_today())]"/>
+
+                <filter string="This Week" name="this_week"
+                    domain="[('invoice_date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Status" name="status"
+                    domain="[('status', '=', 'draft')]"/>
+                <filter string="Status" name="status"
+                    domain="[('status', '=', 'confirmed')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]" groups="base.group_erp_manager"/>
+                <separator/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Salesperson" name="group_salesperson"
+                        context="{'group_by': 'salesperson_id'}"/>
+                    <filter string="Invoice Date" name="group_date"
+                        context="{'group_by': 'invoice_date:month'}"/>
+                    <filter string="Part Number" name="group_part_numbers" context="{'group_by': 'part_numbers'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+
+
+<record id="view_crm_temporary_invoice_form" model="ir.ui.view">
+    <field name="name">crm.temporary.invoice.form</field>
+    <field name="model">crm.temporary.invoice</field>
+    <field name="arch" type="xml">
+        <form string="Temporary Invoice" duplicate="0">
+            <header>
+                <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="status == 'confirmed'"/>
+                <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="status == 'draft'"/>
+                <button name="action_archive" type="object" string="Archive" class="btn-secondary" invisible="1" confirm="Are you sure you want to archive this invoice?"/>
+                <button name="action_unarchive" type="object" string="Unarchive" class="btn-primary" invisible="1" groups="base.group_erp_manager"/>
+                <field name="status" widget="statusbar" statusbar_visible="draft,confirmed"/>
+            </header>
+            <sheet>
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_report_crm_temporary_invoice" type="object" class="oe_stat_button" icon="fa-file-pdf-o" invisible="1">
+                        <field name="id" widget="statinfo" string="PDF"/>
+                    </button>
+                </div>
+
+                <field name="active" invisible="1"/>
+                <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+
+                <field name="is_admin" invisible="1"/>
+                <field name="customer_name_edited_in_draft" invisible="1"/>
+                <group>
+                    <field name="attachment_id" invisible="1" required="status == 'confirmed'" readonly="status == 'confirmed' and not is_admin"/>
+                </group>                
+                <group>
+                    <group>
+                        <field name="name" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="opportunity_id" options="{'no_create': True}" readonly="1"/>
+                        <field name="opportunity_currency" readonly="1"/>
+                        <field name="receipt_id" options="{'no_create': True}" readonly="1"/>
+                        <field name="salesperson_id" widget="many2one_avatar_user" context="{'active_test': False}" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="create_uid" string="Created By" widget="many2one_avatar_user" context="{'active_test': False}" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="invoice_date" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="payment_type" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="cod_payment_method" 
+                               invisible="payment_type != 'cash_on_delivery'"
+                               readonly="status == 'confirmed' or not is_admin"
+                               required="payment_type == 'cash_on_delivery'"/>
+                        <!--<field name="payment_terms" readonly="status == 'confirmed' or not is_admin"/> -->
+                    </group>
+                    <group>
+                        <field name="is_company_type" invisible="1"/>
+                        <field name="is_person_type" invisible="1"/>
+                        <field name="title" string="Title" readonly="status == 'confirmed' or not is_admin" invisible="is_company_type"/>
+                        <field name="customer_name" 
+                               string="Company Name" 
+                               placeholder="Enter Company name..."
+                               invisible="not is_company_type"
+                               readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="customer_name" 
+                               string="Customer Name" 
+                               placeholder="Enter customer name..."
+                               invisible="is_company_type"
+                               readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="TRN" string="TRN" invisible="not is_company_type" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="phone" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="address" colspan="2" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="car_brand_name" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="car_model_name" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="car_chassis" readonly="status == 'confirmed' or not is_admin"/>
+                    </group>
+                </group>
+                <group string="Opportunity Discount">
+                    <field name="discount_type" readonly="status == 'confirmed' or not is_admin"/>
+                    <field name="discount_percentage" invisible="discount_type != 'percentage'" readonly="status == 'confirmed' or not is_admin"/>
+                    <field name="discount_fixed_amount"
+                           invisible="discount_type != 'fixed'" readonly="status == 'confirmed' or not is_admin"/>
+                </group>
+
+                <separator string="Display Options"/>
+                <group>
+                    <group string="Table Columns">
+                        <field name="product_name_display" widget="radio" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="show_header_banner" string="Show Header with Banner" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="show_reference_column" string="Show Part Number Column" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="show_nature_of_part_column" string="Show Nature of Part Column" readonly="status == 'confirmed' or not is_admin"/>
+                    </group>
+                    <group string="Car Information">
+                        <field name="show_car_brand_column" string="Show Brand" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="show_car_model_column" string="Show Car Model" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="show_chassis_column" string="Show Chassis" readonly="status == 'confirmed' or not is_admin"/>
+                    </group>
+                </group>
+
+                <group string="Payment Breakdown" invisible="payment_type != 'mix'" readonly="status == 'confirmed' or not is_admin">
+                    <group>
+                        <field name="payment_cash" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="payment_card" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="payment_cheque" readonly="status == 'confirmed' or not is_admin"/>
+                    </group>
+                    <group>
+                        <field name="payment_link" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="payment_cod" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="payment_bank_transfer" readonly="status == 'confirmed' or not is_admin"/>
+                    </group>
+                </group>
+
+                <group string="Delivery &amp; Terms">
+                    <group>
+                        <field name="expected_delivery_date" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="terms_id" options="{'no_create': True, 'no_open': True}" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="delivery_type" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="delivering_user_id" widget="many2one_avatar_user" invisible="delivery_type != 'free_delivery'" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="courier_partner" invisible="delivery_type != 'courier'" readonly="status == 'confirmed' or not is_admin" widget="selection" options="{'no_create': True}"/>
+                        <field name="courier_charges" invisible="delivery_type != 'courier'" readonly="status == 'confirmed' or not is_admin"/>
+                        <field name="payment_receipt_amount" string="Advanced Payment Amount" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Lines" name="lines">
+                        <field name="line_ids" readonly="status == 'confirmed' or not is_admin">
+                            <list editable="bottom">
+                                <field name="description"/>
+                                <field name="part_no"/>
+                                <field name="nature"/>
+                                <field name="quantity"/>
+                                <field name="cost"/>
+                                <field name="other_charges"/>
+                                <field name="unit_price"/>
+                                <field name="discount"/> 
+                                <field name="expected_delivery_date" column_invisible="parent.expected_delivery_date != 'custom'"/>
+                                <field name="amount" readonly="parent.status == 'confirmed' or not parent.is_admin"/> 
+                            </list>
+                        </field>
+                        <field name="display_currency_id" invisible="1"/>
+                        <group class="oe_subtotal_footer">
+                            <group>
+                                <field name="cost" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                                <field name="other_charges" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                                <field name="sub_total" string="Total Price Before VAT" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                                <field name="discount_amount" string="Discount" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                                <field name="sub_total_after_discount" string="Total Price After Discount" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                                <field name="vat_amount" string="VAT 5%" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                                <field name="courier_charges" string="Courier Charges" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                                <field name="grand_total" string="Total Price" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}" class="oe_subtotal_footer_separator"/>
+                                <field name="payment_receipt_amount" string="Payment Receipt" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                                <field name="balance_due" string="Balance Due" readonly="1" widget="monetary" options="{'currency_field': 'display_currency_id'}"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Reset History" name="reset_history" invisible="not reset_request_ids">
+                        <field name="reset_request_ids" readonly="1">
+                            <list string="Reset History">
+                                <field name="request_date" string="Request Date"/>
+                                <field name="request_user_id" string="Requesting User"/>
+                                <field name="reason" string="Reason"/>
+                                <field name="admin_user_id" string="Approving Admin"/>
+                                <field name="acceptance_date" string="Acceptance Date"/>
+                                <field name="state" string="Status" widget="badge" decoration-info="state == 'requested'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+
+
+<!--<record id="view_crm_temporary_invoice_form" model="ir.ui.view">
+    <field name="name">crm.temporary.invoice.form</field>
+    <field name="model">crm.temporary.invoice</field>
+    <field name="arch" type="xml">
+        <form string="Temporary Invoice" duplicate="0">
+            <header>
+                <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="status == 'confirmed'"/>
+                <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="status == 'draft'"/>
+                <button name="action_archive" type="object" string="Archive" class="btn-secondary" invisible="not active" confirm="Are you sure you want to archive this invoice?"/>
+                <button name="action_unarchive" type="object" string="Unarchive" class="btn-primary" invisible="active" groups="base.group_erp_manager"/>
+                <field name="status" widget="statusbar" statusbar_visible="draft,confirmed"/>
+            </header>
+            <sheet>
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_report_crm_temporary_invoice" type="object" class="oe_stat_button" icon="fa-file-pdf-o" invisible="1">
+                        <field name="id" widget="statinfo" string="PDF"/>
+                    </button>
+                </div>
+                
+                <field name="is_admin" invisible="1"/>
+                
+                <group>
+                    <group>
+                        <field name="name" readonly="1"/> 
+                        <field name="opportunity_id" options="{'no_create': True}" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="salesperson_id" widget="many2one_avatar_user" context="{'active_test': False}" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="invoice_date" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="payment_type" readonly="status == 'confirmed' and not is_admin"/>
+                    </group>
+                    <group>
+                        <field name="customer_name" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="TRN" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="phone" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="address" colspan="2" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="car_brand_name" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="car_model_name" readonly="status == 'confirmed' and not is_admin"/>
+                        <field name="car_chassis" readonly="status == 'confirmed' and not is_admin"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Lines" name="lines">
+                        <field name="line_ids" readonly="status == 'confirmed' and not is_admin">
+                            <list editable="bottom">
+                                <field name="description"/>
+                                <field name="part_no"/>
+                                <field name="nature"/>
+                                <field name="quantity"/>
+                                <field name="cost"/>
+                                <field name="unit_price"/>
+                                <field name="discount"/> 
+                                <field name="amount" readonly="1"/> 
+                            </list>
+                        </field>
+                        <group class="oe_subtotal_footer">
+                            <group>
+                                <field name="cost" readonly="1"/>
+                                <field name="sub_total" readonly="1"/>
+                                <field name="discount_amount" readonly="1"/>
+                                <field name="sub_total_after_discount" readonly="1"/>
+                                <field name="vat_amount" readonly="1"/>
+                                <field name="grand_total" readonly="1"/>
+                            </group>
+                        </group>
+                    </page>
+                </notebook>
+            </sheet>
+        </form>
+    </field>
+</record>-->
+
+
+
+    <!-- Form View -->
+    <!--<record id="view_crm_temporary_invoice_form" model="ir.ui.view">
+        <field name="name">crm.temporary.invoice.form</field>
+        <field name="model">crm.temporary.invoice</field>
+        <field name="arch" type="xml">
+            <form string="Temporary Invoice" duplicate="0">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_report_crm_temporary_invoice" type="object" class="oe_stat_button" icon="fa-file-pdf-o" invisible="1">
+                            <field name="id" widget="statinfo" string="PDF"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="opportunity_id" options="{'no_create': True}" readonly="1"/>
+                            <field name="salesperson_id" widget="many2one_avatar_user" context="{'active_test': False}" readonly="1"/>
+                            <field name="invoice_date"/>
+                            <field name="payment_type"/>
+                        </group>
+                        <group>
+                            <field name="customer_name"/>
+                            <field name="phone"/>
+                            <field name="address" colspan="2"/>
+                            <field name="car_brand_name"/>
+                            <field name="car_model_name"/>
+                            <field name="car_chassis"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="description"/>
+                                    <field name="part_no"/>
+                                    <field name="nature"/>
+                                    <field name="quantity"/>
+                                    <field name="cost"/>
+                                    <field name="unit_price"/>
+                                    <field name="amount" readonly="1"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <group>
+                                    <field name="cost" readonly="1"/>
+                                    <field name="sub_total" readonly="1"/>
+                                <field name="discount_amount" readonly="1"/>
+                                <field name="sub_total_after_discount" readonly="1"/>
+                                    <field name="vat_amount" readonly="1"/>
+                                    <field name="grand_total" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>-->
+
+    <!-- Action for Invoices -->
+    <record id="action_crm_temporary_invoice" model="ir.actions.act_window">
+        <field name="name">Invoices</field>
+        <field name="res_model">crm.temporary.invoice</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_crm_temporary_invoice_list"/>
+        <field name="search_view_id" ref="view_crm_temporary_invoice_search"/>
+        <field name="context">{'search_default_today': 1,'search_default_exclude_preview': 1}</field>
+    </record>
+
+    <!-- Submenu: Invoices under Proposals / Invoices -->
+    <menuitem id="menu_crm_temporary_invoice"
+              name="Invoices"
+              parent="reporting.menu_invoice_list_names_root"
+              action="action_crm_temporary_invoice"
+              sequence="20"/>
+</odoo>

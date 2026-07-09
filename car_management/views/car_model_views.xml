@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_car_model_form" model="ir.ui.view">
+        <field name="name">car.model.form</field>
+        <field name="model">car.model</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="brand_id"/>
+                        <!--<field name="year"/>-->
+                        <field name="description"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_car_model_list" model="ir.ui.view">
+        <field name="name">car.model.list</field>
+        <field name="model">car.model</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="brand_id"/>
+                <!--<field name="year"/>-->
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+</odoo>

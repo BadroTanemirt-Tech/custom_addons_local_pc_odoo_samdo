@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.ControlPanel" t-inherit-mode="extension">
+        <!-- OPTION A (try first): o_cp_top_right — used in Odoo 17/18 -->
+        <xpath expr="//div[hasclass('o_cp_top_right')]" position="inside">
+            <div class="o-dropdown dropdown o-date-range-filter d-inline-block">
+                <button type="button" class="btn btn-light" t-on-click="openDateRangeWizard">
+                    <i class="fa fa-calendar me-1"/> From / To
+                </button>
+            </div>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,25 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_customer_car,access_customer_car,model_customer_car,base.group_user,1,1,1,1
+access_res_partner_custom,res.partner.custom,model_res_partner,base.group_user,1,1,1,1
+access_crm_lead_phone_user,crm.lead.phone.user,crm.model_crm_lead,base.group_user,1,1,1,1
+access_crm_lead_phone_manager,crm.lead.phone.manager,crm.model_crm_lead,sales_team.group_sale_manager,1,1,1,1
+access_car_brand_user,car.brand user access,car_management.model_car_brand,base.group_user,1,0,0,0
+access_car_model_user,car.model user access,car_management.model_car_model,base.group_user,1,0,0,0
+access_car_engine_user,car.engine user access,car_management.model_car_engine,base.group_user,1,0,0,0
+access_contact_source_user,contact.source.user,model_contact_source,custom_contact_type.group_contact_source_user,1,0,0,0
+access_contact_source_manager,contact.source.manager,model_contact_source,custom_contact_type.group_contact_source_manager,1,1,1,1
+access_customer_need_line_user,customer.need.line user access,model_customer_need_line,base.group_user,1,1,1,1
+access_crm_car_details_wizard,crm.car.details.wizard,model_crm_car_details_wizard,base.group_user,1,1,1,1
+access_crm_stage_user,access.crm.stage.user,crm.model_crm_stage,sales_team.group_sale_salesman,1,0,0,0
+access_crm_stage_manager,access.crm.stage.manager,crm.model_crm_stage,custom_contact_type.group_crm_stage_manager,1,1,1,1
+access_crm_reminder_wizard,access.crm.reminder.wizard,model_crm_reminder_wizard,base.group_user,1,1,1,1
+access_crm_lost_reason_category_user,crm.lost.reason.category.user,model_crm_lost_reason_category,base.group_user,1,0,0,0
+access_crm_lost_reason_category_manager,crm.lost.reason.category.manager,model_crm_lost_reason_category,sales_team.group_sale_manager,1,1,1,1
+access_crm_customer_needs_download_wizard,crm.customer.needs.download.wizard,model_crm_customer_needs_download_wizard,base.group_user,1,1,1,1
+access_crm_customer_needs_download_column_line,crm.customer.needs.download.column.line,model_crm_customer_needs_download_column_line,base.group_user,1,1,1,1
+access_crm_stage_config_user,crm.stage.config.user,model_crm_stage_config,base.group_user,1,0,0,0
+access_crm_stage_config_manager,crm.stage.config.manager,model_crm_stage_config,custom_contact_type.group_crm_stage_timer_manager,1,1,1,1
+access_crm_part_opp_details_wizard,crm.part.opp.details.wizard,model_crm_part_opp_details_wizard,base.group_user,1,1,1,1
+access_crm_customer_needs_import_wizard,crm.customer.needs.import.wizard,model_crm_customer_needs_import_wizard,base.group_user,1,1,1,1
+access_crm_customer_needs_import_wizard_line,crm.customer.needs.import.wizard.line,model_crm_customer_needs_import_wizard_line,base.group_user,1,1,1,1
+access_reference_list,reference.list,model_reference_list,base.group_user,1,1,1,1

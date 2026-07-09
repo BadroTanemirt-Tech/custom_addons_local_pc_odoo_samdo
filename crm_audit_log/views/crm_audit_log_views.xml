@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- CRM Audit Log List View -->
+        <record id="view_crm_audit_log_tree" model="ir.ui.view">
+            <field name="name">crm.audit.log.list</field>
+            <field name="model">crm.audit.log</field>
+            <field name="arch" type="xml">
+                <list string="CRM Audit Log" decoration-info="action_type == 'create'" decoration-success="action_type == 'write'" decoration-danger="action_type == 'delete'" decoration-muted="action_type == 'read'">
+                    <field name="date" widget="datetime"/>
+                    <field name="action_type" widget="badge" decoration-info="action_type == 'create'" decoration-success="action_type == 'write'" decoration-danger="action_type == 'delete'" decoration-muted="action_type == 'read'"/>
+                    <field name="opportunity_name" string="Opportunity Name" optional="show"/>
+                    <field name="stage_name" string="Stage" optional="show"/>
+                    <field name="user_id" widget="many2one_avatar_user"/>
+                    <field name="description" string="What Changed"/>
+                    <field name="changed_fields" optional="hide"/>
+                    <field name="record_name" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- CRM Audit Log Form View -->
+        <record id="view_crm_audit_log_form" model="ir.ui.view">
+            <field name="name">crm.audit.log.form</field>
+            <field name="model">crm.audit.log</field>
+            <field name="arch" type="xml">
+                <form string="CRM Audit Log">
+                    <header>
+                        <button name="action_view_record" string="View Record" type="object" class="btn-primary" invisible="action_type == 'delete'"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_record" string="View Opportunity" type="object" class="oe_stat_button" icon="fa-external-link" invisible="action_type == 'delete' or not opportunity_name">
+                                <field name="opportunity_name" widget="statinfo" string="Opportunity"/>
+                            </button>
+                        </div>
+                        <group>
+                            <group string="Basic Information">
+                                <field name="action_type" widget="badge" decoration-info="action_type == 'create'" decoration-success="action_type == 'write'" decoration-danger="action_type == 'delete'" decoration-muted="action_type == 'read'"/>
+                                <field name="date" widget="datetime"/>
+                                <field name="user_id" widget="many2one_avatar_user"/>
+                            </group>
+                            <group string="Opportunity Details" invisible="not opportunity_name">
+                                <field name="opportunity_name" string="Opportunity Name"/>
+                                <field name="stage_name" string="Stage"/>
+                                <field name="res_id" string="Record ID" invisible="1"/>
+                            </group>
+                        </group>
+                        <group string="Description">
+                            <field name="description" placeholder="Description of the action performed..." nolabel="1"/>
+                        </group>
+                        <group string="Technical Details" invisible="not res_model">
+                            <group>
+                                <field name="res_model" string="Model"/>
+                                <field name="record_name" string="Record Name"/>
+                            </group>
+                            <group>
+                                <field name="ip_address" invisible="not ip_address"/>
+                                <field name="session_id" invisible="not session_id"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Field Changes" name="field_changes" invisible="not field_changes">
+                                <field name="changed_fields" readonly="1"/>
+                                <group>
+                                    <group string="Old Values">
+                                        <field name="old_values" widget="text" readonly="1" nolabel="1"/>
+                                    </group>
+                                    <group string="New Values">
+                                        <field name="new_values" widget="text" readonly="1" nolabel="1"/>
+                                    </group>
+                                </group>
+                                <group string="Detailed Changes">
+                                    <field name="field_changes" widget="text" readonly="1" nolabel="1"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- CRM Audit Log Search View -->
+        <record id="view_crm_audit_log_search" model="ir.ui.view">
+            <field name="name">crm.audit.log.search</field>
+            <field name="model">crm.audit.log</field>
+            <field name="arch" type="xml">
+                <search string="Search CRM Audit Log">
+                    <field name="opportunity_name" string="Opportunity Name"/>
+                    <field name="stage_name" string="Stage"/>
+                    <field name="user_id" string="User"/>
+                    <field name="description" string="Description"/>
+                    <field name="record_name" string="Record" invisible="1"/>
+                    <field name="res_id" string="Record ID" invisible="1"/>
+                    <separator/>
+                    <filter string="Created" name="filter_create" domain="[('action_type', '=', 'create')]"/>
+                    <filter string="Updated" name="filter_write" domain="[('action_type', '=', 'write')]"/>
+                    <filter string="Deleted" name="filter_delete" domain="[('action_type', '=', 'delete')]"/>
+                    <filter string="Viewed" name="filter_read" domain="[('action_type', '=', 'read')]"/>
+                    <separator/>
+                    <filter string="Today" name="filter_today" domain="[
+                        ('date', '&gt;=', context_today()),
+                        ('date', '&lt;', context_today() + relativedelta(days=1)),
+                    ]"/>
+                    <filter string="This Week" name="filter_this_week" domain="[
+                        ('date', '&gt;=', context_today() + relativedelta(weeks=-1,days=1,weekday=0)),
+                        ('date', '&lt;', context_today() + relativedelta(days=1,weekday=0)),
+                    ]"/>
+                    <filter string="This Month" name="filter_this_month" date="date" default_period="month"/>
+                    <separator/>
+                    <filter string="My Actions" name="filter_my_actions" domain="[('user_id', '=', uid)]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Action Type" name="group_action_type" context="{'group_by': 'action_type'}"/>
+                        <filter string="User" name="group_user" context="{'group_by': 'user_id'}"/>
+                        <filter string="Stage" name="group_stage" context="{'group_by': 'stage_name'}"/>
+                        <filter string="Date" name="group_date" context="{'group_by': 'date:day'}"/>
+                        <filter string="Opportunity" name="group_opportunity" context="{'group_by': 'opportunity_name'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- CRM Audit Log Action -->
+        <record id="action_crm_audit_log" model="ir.actions.act_window">
+            <field name="name">CRM Log</field>
+            <field name="res_model">crm.audit.log</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No audit logs yet
+                </p>
+                <p>
+                    All CRM operations (create, update, delete) will be logged here automatically.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>
+

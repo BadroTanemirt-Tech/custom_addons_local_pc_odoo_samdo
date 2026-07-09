@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Add CRM Log menu in Configuration section before Stage Management -->
+        <record id="crm_menu_audit_log" model="ir.ui.menu">
+            <field name="name">CRM Log</field>
+            <field name="action" ref="action_crm_audit_log"/>
+            <field name="parent_id" ref="crm.crm_menu_config"/>
+            <field name="sequence" eval="14"/>
+            <field name="groups_id" eval="[(4, ref('group_crm_audit_log_user'))]"/>
+        </record>
+    </data>
+</odoo>
+

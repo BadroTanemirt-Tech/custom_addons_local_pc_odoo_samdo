@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_contact_source_form" model="ir.ui.view">
+            <field name="name">contact.source.form</field>
+            <field name="model">contact.source</field>
+            <field name="arch" type="xml">
+                <form string="Contact Source">
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="active"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_contact_source_tree" model="ir.ui.view">
+            <field name="name">contact.source.tree</field>
+            <field name="model">contact.source</field>
+            <field name="arch" type="xml">
+                <list string="Contact Sources" editable="bottom">
+                    <field name="name"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_contact_source" model="ir.actions.act_window">
+            <field name="name">Contact Sources</field>
+            <field name="res_model">contact.source</field>
+            <field name="view_mode">list,form</field>
+        </record>
+        <record id="action_view_cars" model="ir.actions.act_window">
+            <field name="name">Customer Cars</field>
+            <field name="res_model">customer.car</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('partner_id', '=', active_id)]</field>
+            <field name="context">{'default_partner_id': active_id}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocentent_smiling_face">
+                    No cars found for this customer.
+                </p><p>
+                    Click "Create" to add a new car.
+                </p>
+            </field>
+        </record>
+        <menuitem
+            id="menu_contact_source"
+            name="Contact Sources"
+            action="action_contact_source"
+            parent="contacts.res_partner_menu_config"
+            sequence="10"/>
+    </data>
+</odoo>

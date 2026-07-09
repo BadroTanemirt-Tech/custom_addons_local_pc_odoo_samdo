@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="mail_gateway.GatewayFollowerView">
+        <div class="o_gateway_composer_selector d-flex align-items-center gap-2 py-1">
+            <i class="fa fa-whatsapp text-success"/>
+            <span
+                class="o_gateway_composer_selector_partner fw-bold"
+                t-esc="composerGatewayFollower.name"
+            />
+            <select
+                name="gatewayChannel"
+                class="o_input o_gateway_composer_selector_channel form-select form-select-sm"
+                style="width: auto; min-width: 150px;"
+                t-on-change="onChangeGatewayChannel"
+            >
+                <t t-if="composerGatewayFollower.gateway_channels.length !== 1">
+                    <option value="">Select channel...</option>
+                </t>
+                <t
+                    t-foreach="composerGatewayFollower.gateway_channels"
+                    t-as="gateway_channel"
+                    t-key="gateway_channel.id"
+                >
+                    <option
+                        t-att-value="gateway_channel.id"
+                        t-att-selected="composerGatewayFollower.gateway_channels.length === 1"
+                        t-esc="gateway_channel.name"
+                    />
+                </t>
+            </select>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_spare_parts_record_from_file" model="ir.actions.act_window">
+        <field name="name">Imported Records</field>
+        <field name="res_model">spare.parts.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('file_id', '=', active_id)]</field>
+    </record>
+
+    <record id="view_spare_parts_record_tree" model="ir.ui.view">
+        <field name="name">spare.parts.record.list</field>
+        <field name="model">spare.parts.record</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="order_no" string="Order N°" optional="show"/>
+                <field name="ref" string="Reference (REF)"/>
+                <field name="name" string="Spare Part Name"/>
+                <field name="cost" string="Cost" optional="show" sum="Total Cost"/>
+                <field name="price" string="Price" optional="show" sum="Total Price"/>
+                <field name="vehicle_brand_char" string="Vehicle Brand" optional="show"/>
+                <field name="spare_part_brand_char" string="Spare Part Brand" optional="show"/>
+                <field name="vendor_id" string="Vendor Name" optional="show"/>
+                <field name="upload_date" string="Upload Date" optional="show"/>
+                <field name="file_type" string="File Type" optional="hide"/>
+                <field name="vendor_type" string="Vendor Type" widget="badge"
+                       optional="hide"
+                       decoration-info="vendor_type == 'dealer'"
+                       decoration-success="vendor_type == 'import'"
+                       decoration-warning="vendor_type == 'shops'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_spare_parts_record_form" model="ir.ui.view">
+        <field name="name">spare.parts.record.form</field>
+        <field name="model">spare.parts.record</field>
+        <field name="arch" type="xml">
+            <form string="Spare Parts Record">
+                <sheet>
+                    <group string="Uploaded Data">
+                        <group>
+                            <field name="order_no" string="Order N°"/>
+                            <field name="ref" string="Reference (REF)"/>
+                            <field name="name" string="Spare Part Name"/>
+                            <field name="cost" string="Cost"/>
+                            <field name="price" string="Price"/>
+                            <field name="vehicle_brand_char" string="Vehicle Brand"/>
+                            <field name="spare_part_brand_char" string="Spare Part Brand"/>
+                        </group>
+                        <group>
+                            <field name="vendor_id" string="Vendor Name"/>
+                            <field name="upload_date" string="Upload Date"/>
+                            <field name="file_type" string="File Type"/>
+                            <field name="file_id" string="Source File"/>
+                        </group>
+                    </group>
+
+                    <group string="Vendor Details">
+                        <group>
+                            <field name="vendor_company_id" string="Vendor Company" readonly="1"/>
+                            <field name="vendor_type" string="Vendor Type" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="deals_in_dollar" string="Deals in Dollar" readonly="1"/>
+                            <field name="location" string="Location" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Request / Response Metadata">
+                        <group>
+                            <field name="request_sent_date" string="Request Sent Date" invisible="file_type != 'request_response'"/>
+                        </group>
+                        <group>
+                            <field name="response_received_date" string="Response Received Date" invisible="file_type != 'request_response'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_spare_parts_record_pivot" model="ir.ui.view">
+        <field name="name">spare.parts.record.pivot</field>
+        <field name="model">spare.parts.record</field>
+        <field name="arch" type="xml">
+            <pivot string="Spare Parts Analytics">
+                <field name="vendor_id" type="row"/>
+                <field name="vehicle_brand_char" type="row"/>
+                <field name="spare_part_brand_char" type="row"/>
+                <field name="upload_date" interval="month" type="col"/>
+                <field name="cost" type="measure"/>
+                <field name="price" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_spare_parts_record_search" model="ir.ui.view">
+        <field name="name">spare.parts.record.search</field>
+        <field name="model">spare.parts.record</field>
+        <field name="arch" type="xml">
+            <search string="Search Spare Parts">
+                
+                <field name="ref" string="Global Search (Any Column)"
+                       filter_domain="['|', '|', '|', '|', '|',
+                                      ('ref', 'ilike', self),
+                                      ('order_no', 'ilike', self),
+                                      ('name', 'ilike', self),
+                                      ('vendor_id', 'ilike', self),
+                                      ('vehicle_brand_char', 'ilike', self),
+                                      ('spare_part_brand_char', 'ilike', self)]"/>
+
+                <field name="order_no" string="Order N°"/>
+                <field name="ref" string="Reference (REF)"/>
+                <field name="name" string="Spare Part Name"/>
+                <field name="vendor_id" string="Vendor Name"/>
+                <field name="vehicle_brand_char" string="Vehicle Brand"/>
+                <field name="spare_part_brand_char" string="Spare Part Brand"/>
+                <field name="upload_date" string="Upload Date"/>
+
+                <filter string="From Vendor List" name="type_vendor"
+                        domain="[('file_type', '=', 'vendor_list')]"/>
+                <filter string="From Request Response" name="type_request"
+                        domain="[('file_type', '=', 'request_response')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Vendor Name" name="group_vendor"
+                            context="{'group_by':'vendor_id'}"/>
+                    <filter string="Vehicle Brand" name="group_vehicle_brand"
+                            context="{'group_by':'vehicle_brand_char'}"/>
+                    <filter string="Spare Part Brand" name="group_spare_part_brand"
+                            context="{'group_by':'spare_part_brand_char'}"/>
+                    <filter string="Upload Date" name="group_upload_date"
+                            context="{'group_by':'upload_date'}"/>
+                    <filter string="File Type" name="group_by_file_type"
+                            context="{'group_by':'file_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_spare_parts_database" model="ir.actions.act_window">
+        <field name="name">Spare Parts Database</field>
+        <field name="res_model">spare.parts.record</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="search_view_id" ref="view_spare_parts_record_search"/>
+    </record>
+
+    <menuitem id="menu_spare_parts_database"
+              name="Products"
+              parent="menu_spare_parts_data_root"
+              action="action_spare_parts_database"
+              sequence="2"/>
+
+</odoo>

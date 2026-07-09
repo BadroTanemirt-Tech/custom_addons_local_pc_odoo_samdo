@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Inherit Sale Order Form View -->
+        <record id="view_order_form_inherit_reference" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.reference</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+
+                <!-- Replace product column in order line list -->
+                <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="replace">
+                    <field name="product_internal_reference" optional="show"/>
+                    <field name="epc" optional="show"/>
+                    <field name="product_id"/>
+                </xpath>
+
+                <!-- Hide unwanted columns in list -->
+                <xpath expr="//field[@name='order_line']/list//field[@name='product_uom']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='order_line']/list//field[@name='product_packaging_qty']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='order_line']/list//field[@name='product_packaging_id']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+
+                <!-- Replace product field in popup form -->
+                <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="replace">
+                    <field name="product_internal_reference"/>
+                    <field name="epc"/>
+                    <field name="product_id"/>
+                </xpath>
+
+                <!-- Hide unwanted fields in popup form -->
+                <xpath expr="//field[@name='order_line']/form//field[@name='product_uom']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='order_line']/form//field[@name='product_packaging_qty']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='order_line']/form//field[@name='product_packaging_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+            </field>
+        </record>
+
+        <!-- Inherit Quotation Tree View -->
+        <record id="view_quotation_tree_inherit_reference" model="ir.ui.view">
+            <field name="name">sale.order.tree.inherit.reference</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_quotation_tree"/>
+            <field name="arch" type="xml">
+                <field name="partner_id" position="after">
+                    <field name="customer_contact_source" optional="show"/>
+                    <field name="order_line" invisible="1"/>
+                </field>
+            </field>
+        </record>
+
+        <!-- Inherit Search View -->
+        <record id="view_sales_order_filter_inherit_source" model="ir.ui.view">
+            <field name="name">sale.order.search.inherit.source</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="customer_contact_source"/>
+                </xpath>
+
+                <xpath expr="//filter[@name='salesperson']" position="after">
+                    <separator/>
+                    <filter string="Call Center"
+                            name="source_call_center"
+                            domain="[('customer_contact_source', '=', 'call_center')]"/>
+                    <filter string="Website"
+                            name="source_website"
+                            domain="[('customer_contact_source', '=', 'website')]"/>
+                    <separator/>
+                    <filter string="Group by Customer Source"
+                            name="groupby_customer_source"
+                            context="{'group_by': 'customer_contact_source'}"/>
+                </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>

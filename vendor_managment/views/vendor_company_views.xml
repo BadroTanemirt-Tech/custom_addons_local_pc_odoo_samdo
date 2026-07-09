@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Root menu for Vendor Management -->
+    <record id="menu_vendor_list_names_root" model="ir.ui.menu">
+        <field name="name">Vendor Management</field>
+        <field name="parent_id" ref="crm.crm_menu_root"/>
+        <field name="sequence">99</field>
+    </record>
+
+    <!-- Vendor Company Views -->
+    <record id="view_vendor_company_kanban" model="ir.ui.view">
+        <field name="name">vendor.company.kanban</field>
+        <field name="model">vendor.company</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_dashboard">
+                <field name="name"/>
+                <field name="brand_dealing"/>
+                <field name="vendor_type"  widget="badge" 
+                       decoration-info="vendor_type == 'dealer'" 
+                       decoration-success="vendor_type == 'import'" 
+                       decoration-warning="vendor_type == 'shops'"/>
+                <field name="email"/>
+                <field name="location"/>
+                <field name="deals_in_dollar"/>
+                <field name="vendor_names_display"/>
+                <field name="logo_company_vendor"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card">
+                            <div class="o_kanban_image o_kanban_avatar" style="float: right; margin-left: 0.8rem; margin-bottom: 0.4rem; width: 72px; height: 72px;">
+                                <field name="logo_company_vendor" widget="image" style="max-width: 72px; max-height: 72px; border-radius: 50%;"/>
+                            </div>
+                            <div class="o_kanban_primary_bottom">
+                                <strong><field name="name"/></strong>
+                                <div class="o_kanban_secondary">
+                                    <field name="vendor_names_display"/>
+                                </div>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <div>
+                                    <field name="vendor_type"  widget="badge" 
+                       decoration-info="vendor_type == 'dealer'" 
+                       decoration-success="vendor_type == 'import'" 
+                       decoration-warning="vendor_type == 'shops'"/>
+                                </div>
+                                <div>
+                                    <field name="brand_dealing" widget="many2many_tags"/>
+                                </div>
+                                <div>
+                                    <field name="email"/>
+                                </div>
+                                <div>
+                                    <field name="location"/>
+                                </div>
+                                <div t-if="record.deals_in_dollar.value === '1' || record.deals_in_dollar.value === 'true' || record.deals_in_dollar.value === 'True' || record.deals_in_dollar.value === true || record.deals_in_dollar.raw_value === true">
+                                    <span class="o_tag">Deals In Dollar</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_vendor_company_list" model="ir.ui.view">
+        <field name="name">vendor.company.list</field>
+        <field name="model">vendor.company</field>
+        <field name="arch" type="xml">
+            <list string="Vendor Companies">
+                <field name="name"/>
+                <field name="vendor_names_display"/>
+                <field name="vendor_type"  widget="badge" 
+                       decoration-info="vendor_type == 'dealer'" 
+                       decoration-success="vendor_type == 'import'" 
+                       decoration-warning="vendor_type == 'shops'"/>
+                <field name="deals_in_dollar"/>
+                <field name="email"/>
+                <field name="location"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_vendor_company_form" model="ir.ui.view">
+        <field name="name">vendor.company.form</field>
+        <field name="model">vendor.company</field>
+        <field name="arch" type="xml">
+            <form string="Vendor Company">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="brand_dealing" widget="many2many_tags"/>
+                            <field name="vendor_type" widget="selection_badge"/>
+                            <!--<field name="dealer_discount_type" invisible="[('vendor_type', '!=', 'dealer')]"/>
+                            <field name="fixed_discount" invisible="[('dealer_discount_type', '!=', 'fixed')]"/>-->
+                            <field name="dealer_discount_type" invisible="vendor_type != 'dealer'"/>
+                            
+                            <!-- 2. Appears on the form if 'Discount (%)' is selected -->
+                            <field name="manual_discount" invisible="vendor_type != 'dealer' or dealer_discount_type != 'manual'"/>
+                            <field name="fixed_discount" invisible="vendor_type != 'dealer' or dealer_discount_type != 'fixed'"/>
+
+                            <field name="deals_in_dollar"/>
+                        </group>
+                        <group>
+                            <field name="logo_company_vendor" widget='image' class="oe_avatar" options="{'preview_image': 'logo_company_vendor'}" />
+                            <field name="email"/>
+                            <field name="location"/>
+                            <field name="part_category_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Vendors">
+                            <field name="vendor_ids">
+                                <list editable="bottom">
+                                    <field name="name" string="Vendor Name"/>
+                                    <!--<field name="manual_discount" string="Discount" column_invisible="[('company_id.dealer_discount_type', '!=', 'manual')]"/>-->
+                                    
+                                    
+                                    <!--<field name="manual_discount" column_invisible="parent.vendor_type != 'dealer' or parent.dealer_discount_type != 'manual'"/>
+                                    <field name="fixed_discount" column_invisible="parent.vendor_type != 'dealer' or parent.dealer_discount_type != 'fixed'"/>-->
+                                    <field name="contact"/>
+                                    <field name="whatsapp"/>
+                                    <field name="email"/>
+                                    <field name="wechat"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_vendor_company_search" model="ir.ui.view">
+        <field name="name">vendor.company.search</field>
+        <field name="model">vendor.company</field>
+        <field name="arch" type="xml">
+            <search string="Search Companies">
+                <field name="name"/>
+                <field name="brand_dealing"/>
+                <field name="vendor_type"/>
+                <field name="email"/>
+                <field name="location"/>
+                <filter string="Dealer" name="filter_dealer" domain="[('vendor_type', '=', 'dealer')]"/>
+                <filter string="Shops" name="filter_shops" domain="[('vendor_type', '=', 'shops')]"/>
+                <filter string="Import" name="filter_import" domain="[('vendor_type', '=', 'import')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="group_vendor_type" context="{'group_by':'vendor_type'}"/>
+                    <filter string="Brand Dealing" name="group_brand_dealing" context="{'group_by':'brand_dealing'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_vendor_companies" model="ir.actions.act_window">
+        <field name="name">Vendor Companies</field>
+        <field name="res_model">vendor.company</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_vendor_company_search"/>
+    </record>
+
+    <record id="action_vendor_part_categories" model="ir.actions.act_window">
+        <field name="name">Category of Part</field>
+        <field name="res_model">vendor.part.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="menu_vendor_companies_action" model="ir.ui.menu">
+        <field name="name">Vendor Companies</field>
+        <field name="parent_id" ref="menu_vendor_list_names_root"/>
+        <field name="action" ref="action_vendor_companies"/>
+        <field name="sequence">5</field>
+    </record>
+
+    <record id="view_vendor_part_category_list" model="ir.ui.view">
+        <field name="name">vendor.part.category.list</field>
+        <field name="model">vendor.part.category</field>
+        <field name="arch" type="xml">
+            <list string="Part Categories">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_vendor_part_category_form" model="ir.ui.view">
+        <field name="name">vendor.part.category.form</field>
+        <field name="model">vendor.part.category</field>
+        <field name="arch" type="xml">
+            <form string="Part Category">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="menu_vendor_part_category" model="ir.ui.menu">
+        <field name="name">Category of Part</field>
+        <field name="parent_id" ref="menu_vendor_list_names_root"/>
+        <field name="action" ref="action_vendor_part_categories"/>
+        <field name="sequence">25</field>
+    </record>
+</odoo>

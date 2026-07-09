@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_spare_part_master_name_user,spare.part.master.name.user,model_spare_part_master_name,base.group_user,1,0,0,0
+access_spare_part_master_name_manager,spare.part.master.name.manager,model_spare_part_master_name,base.group_system,1,1,1,1
+access_spare_part_master_name_v2_user,spare.part.master.name.v2.user,model_spare_part_master_name_v2,base.group_user,1,0,0,0
+access_spare_part_master_name_v2_manager,spare.part.master.name.v2.manager,model_spare_part_master_name_v2,base.group_system,1,1,1,1

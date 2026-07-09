@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Patch ChatWindow headerContent to add phone number for WhatsApp gateway channels -->
+    <t t-inherit="mail.ChatWindow.headerContent" t-inherit-mode="extension">
+        <xpath expr="//div[@t-if='!state.editingName']" position="replace">
+            <div t-if="!state.editingName" class="d-flex flex-column">
+                <div class="text-truncate fw-bold border border-transparent mx-1 my-0 py-1" t-att-title="props.chatWindow.displayName" t-esc="props.chatWindow.displayName" t-att-class="{ 'fs-4': ui.isSmall, 'fs-5': !ui.isSmall }"/>
+                <small t-if="thread?.channel_type === 'gateway' and thread?.gateway?.type === 'whatsapp' and thread.phone_number" class="text-muted mx-1 mb-0">
+                    <t t-esc="thread.phone_number"/>
+                </small>
+            </div>
+        </xpath>
+    </t>
+</templates>
+
